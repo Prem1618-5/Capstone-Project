@@ -44,6 +44,7 @@ class Ablation:
     variants: list[Variant]
     needs_epc: bool = False
     kind: str = "data"  # data | model | ladder
+    effect_vs: str | None = None  # measure the effect against this variant instead of the reference
 
 
 REF = Variant("Reference", {})
@@ -69,8 +70,12 @@ ABLATIONS = [
              [Variant("Index on (reference)"), Variant("Index off", {"index.use": False})]),
     Ablation("8", "Target transform", "Whether the log transform helps",
              [Variant("Log target (reference)"), Variant("Raw target", {"model.target": "raw"})]),
-    Ablation("9", "Edge effect", "Whether boundary sales help or hurt",
-             [Variant("Train inside 50 km (reference)"), Variant("Train on 70 km ring", {"catchment.train_ring_km": 70})]),
+    Ablation("9", "Edge effect", "Whether boundary sales help or hurt (both rows use 2010+ history so the 70 km "
+             "variant fits in 15 GB of memory; the effect is the difference between the two rows)",
+             [Variant("Train inside 50 km, history from 2010", {"data_window.start": "2010-01-01"}),
+              Variant("Train on 70 km ring, history from 2010",
+                      {"data_window.start": "2010-01-01", "catchment.train_ring_km": 70})],
+             effect_vs="Train inside 50 km, history from 2010"),
     Ablation("H", "Sale-history depth", "Whether pre-2010 sales help as history (index and repeat sales)",
              [Variant("History from 1995 (reference)"), Variant("History from 2010 only", {"data_window.start": "2010-01-01"})]),
     Ablation("C", "Repeat-sale features (rung C)", "How much a property's own sale history adds",
@@ -170,7 +175,8 @@ class AblationRunner:
         for ab in ABLATIONS:
             if only and ab.key not in only:
                 continue
-            entry = {"key": ab.key, "title": ab.title, "question": ab.question, "kind": ab.kind, "variants": []}
+            entry = {"key": ab.key, "title": ab.title, "question": ab.question, "kind": ab.kind, "variants": [],
+                     "effect_vs": ab.effect_vs}
             if ab.needs_epc and not epc_on:
                 entry["skipped"] = ("EPC bulk data is not available in this build (it needs a free personal "
                                     "sign-in). Run with EPC files in data/raw/epc/ to measure this effect.")
@@ -203,6 +209,9 @@ class AblationRunner:
 # Report
 # ---------------------------------------------------------------------------
 def _effect_size(entry: dict) -> float:
+    base = next((v for v in entry.get("variants", []) if v["label"] == entry.get("effect_vs")), None)
+    if base is not None:
+        return max(abs(v["metrics"]["mdape"] - base["metrics"]["mdape"]) for v in entry["variants"])
     deltas = [abs(v["delta_mdape"]) for v in entry.get("variants", []) if "(reference)" not in v["label"]]
     return max(deltas) if deltas else float("nan")
 
