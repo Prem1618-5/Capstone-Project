@@ -3,7 +3,7 @@ PY := $(if $(wildcard .venv/bin/python),.venv/bin/python,python)
 FV := $(PY) -m fairvalue.cli
 ARTIFACTS ?= artifacts
 
-.PHONY: help install download demo run ablate stress benchmark all test lint api app demo-app docker clean
+.PHONY: help install download demo run export ablate stress benchmark all test lint api app demo-app docker clean
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -11,16 +11,19 @@ help:  ## List targets
 install:  ## Install the package with app + dev extras
 	$(PY) -m pip install -e ".[app,dev]"
 
-download:  ## Fetch all official sources into data/raw (~2.5 GB)
+download:  ## Fetch all official sources into data/raw (~6 GB, PPD 1995-2026)
 	$(FV) download
 
 demo:  ## Offline demo: synthetic data -> pipeline -> ablations (~30 s)
 	$(FV) all --config synthetic
 
-run:  ## Real data: clean, features, evaluate, production model, artifacts (~30 min)
+run:  ## Real data: clean, features, evaluate, production model, artifacts (~45-60 min)
 	$(FV) run --config base
 
-ablate:  ## Real data: ablation study -> reports/ablation_report.md (~1-1.5 h)
+export:  ## Real data: production model + artifacts only (reuses the saved evaluation)
+	$(FV) export --config base
+
+ablate:  ## Real data: ablation study -> reports/ablation_report.md (~1.5-2 h)
 	$(FV) ablate --config base
 
 stress:  ## Stretch: rate-shock stress test -> reports/stress_test.md

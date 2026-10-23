@@ -48,7 +48,7 @@ A change to a contract needs the consumer's approval in the PR and an updated `d
 ```bash
 git checkout -b feat/outlier-rule-iqr
 # edit the module + its test; add a config switch in configs/base.yaml
-make demo && make test && make lint          # seconds, offline
+make demo && make test && make lint          # seconds, offline (synthetic data)
 fairvalue ablate --config synthetic --only 2 # check the ablation harness picks it up
 fairvalue run --set cleaning.outlier_rule=iqr  # real data, when ready
 ```

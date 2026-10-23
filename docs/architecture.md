@@ -17,7 +17,11 @@ official sources -> data pipeline -> models -> service layer -> API / web app
 | Service | `service.py`, `invest/{rent,scorecard,optimizer}.py` | contract 5 |
 | Clients | `api/main.py` (FastAPI), `app/streamlit_app.py` | HTTP / UI |
 
-`pipeline.py` runs all of it with one command and writes `reports/` and `artifacts/`.
+`pipeline.py` runs all of it with one command and writes `reports/` and `artifacts/`:
+- `fairvalue run` does prepare → evaluate → production fit → export.
+- `fairvalue export` repeats only the production fit and export, reusing the saved evaluation.
+- Prepared data (clean sales + features + index) is cached per data configuration in
+  `data/interim/prepared_<key>/`, so reruns and ablations resume instead of rebuilding.
 
 ## The five data contracts
 
@@ -50,6 +54,9 @@ Contract 1's identifiers, plus these columns:
 - `target`: `log(price) - log_index` (log target with rung B on), or the raw ratio.
 - `log_index_row`: converts predictions back to £.
 - `split`: one of `train | inner_valid | calib | test | none`.
+  - Training rows start at `split.train_start` (2010).
+  - Older history rows (from 1995) are `none`. They are never trained on, but feed the index, area levels and
+    previous-sale features.
 
 ### 3. `area_index` (`models/price_index.py: build_area_index`)
 `lad, property_type, month_id, month, log_index, index (base 100), n_window`. It covers one row per local authority ×
@@ -64,6 +71,7 @@ type × month, plus an `ALL` pseudo-LAD as a catchment-wide fallback. `growth_st
   - Context fields: `drivers` (TreeSHAP % effects), `comparables`, `quote_check` and `warnings`.
 - Internally, `FairValueModel.predict_frame(df)` returns `pred, lo80, hi80, lo90, hi90`. The evaluation harness
   accepts any object with this method.
+- Intervals come from Mondrian conformal quantiles per **property type × `has_prev`** group.
 
 ### 5. Scorecard and optimizer interface (`invest/scorecard.py`, `invest/optimizer.py`)
 - **Scorecard** (`SCORECARD_COLUMNS`), one row per postcode district × property type:
@@ -85,7 +93,7 @@ type × month, plus an `ALL` pseudo-LAD as a catchment-wide fallback. `growth_st
 
 | File | Content |
 |---|---|
-| `model/` | `lgbm_model.txt` + `model_meta.json` (features, target, conformal quantiles) |
+| `model/` | `lgbm_model.txt.gz` (gzipped LightGBM model) + `model_meta.json` (features, target, conformal quantiles) |
 | `meta.json` | data cut, serving month, headline metrics, segment tables, rent metadata, attribution |
 | `geo_postcodes.parquet` | catchment postcodes → coordinates, LAD, street key, deprivation |
 | `area_index.parquet` | contract 3 for catchment LADs |
@@ -98,7 +106,7 @@ type × month, plus an `ALL` pseudo-LAD as a catchment-wide fallback. `growth_st
 
 | Risk | Control | Where |
 |---|---|---|
-| Random splits leak the future | Splits by date: train < `inner_valid` < `calib_start` <= calib < `test_start` <= test | `features.assign_splits` |
+| Random splits leak the future | Splits by date: train (from `train_start`) < `inner_valid` < `calib_start` <= calib < `test_start` <= test. History rows before `train_start` feed only past-only features | `features.assign_splits` |
 | Sales appear in the registry with a delay | Features for month *m* only see sales up to *m − 1 − lag* (`as_of_lag_months`) | `price_index`, `features` |
 | Index built with future prices | Trailing-window medians, forward-fill only; no back-fill from later data | `price_index.build_area_index` |
 | Area encodings leak the row's own price | Past-only cumulative sums; the current month is never included | `features.trailing_group_sum` |

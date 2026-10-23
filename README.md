@@ -4,7 +4,8 @@
 CSE-439 Capstone.
 
 It answers *"What is a fair price or rent here, and is this a sensible investment?"* using only official UK open
-data (HM Land Registry, ONS, OS, MHCLG). Instead of one opaque number it gives:
+data (HM Land Registry, ONS, OS, MHCLG). It is built on 31.6M sales registered in England and Wales from 1995 to 2026, of which
+6.2M clean sales lie inside the catchment. Instead of one opaque number it gives:
 - a **fair price band** with calibrated 80% and 90% intervals;
 - an **area rent range** and a **gross yield range**;
 - a **budget-constrained ranking** of best-value areas, with transparent trade-offs.
@@ -28,7 +29,7 @@ than the choice of model?** A nine-part ablation study measures it.
 
 | Proposal feature | Where | Notes |
 |---|---|---|
-| Fair price band (calibrated intervals) | `models/`, app "Fair price" | LightGBM on index-adjusted log price + split-conformal 80/90% bands |
+| Fair price band (calibrated intervals) | `models/`, app "Fair price" | LightGBM on index-adjusted log price + split-conformal 80/90% bands (separate per type × "sold before?") |
 | Quote check (optional feature, included) | `service.quote_check` | Shows where an asking price sits against the band |
 | Fair rent range | `invest/rent.py` | ONS quartiles by bedrooms and by property type, uplifted to the latest month |
 | Gross yield range | `invest/scorecard.py` | Rent quartiles divided by the fair price band |
@@ -89,11 +90,12 @@ make demo        # synthetic data -> pipeline -> ablations (~30 s)
 make demo-app    # open http://localhost:8501
 ```
 
-**(b) Real data.** Needs about 2.5 GB to download; times are on a 4-core laptop:
+**(b) Real data.** Needs about 6 GB to download (Price Paid 1995–2026 plus lookups); times are on a 4-core laptop:
 ```bash
-make download    # HMLR, Code-Point, ONS lookup, IoD 2025, ONS rents, land values
-make run         # clean -> features -> evaluate -> production model -> artifacts/ (~30 min)
-make ablate      # ablation study -> reports/ablation_report.md (~1-1.5 h)
+make download    # HMLR 1995-2026, Code-Point, ONS lookup, IoD 2025, ONS rents, land values
+make run         # clean -> features -> evaluate -> production model -> artifacts/ (~45-60 min)
+make export      # (optional) refit the production model + artifacts only, reusing the saved evaluation
+make ablate      # ablation study -> reports/ablation_report.md (~1.5-2 h)
 make app         # web demo on the real artifacts
 make api         # REST API on :8000 (interactive docs at /docs)
 ```
@@ -103,7 +105,9 @@ make api         # REST API on :8000 (interactive docs at /docs)
 docker compose up --build     # UI :8501, API :8000
 ```
 
-**CLI.** `fairvalue download | synthetic | run | ablate | stress | benchmark | all [--config base|synthetic] [--set key=value ...]`.
+**CLI.** `fairvalue download | synthetic | run | export | ablate | stress | benchmark | all [--config base|synthetic] [--set key=value ...]`.
+Prepared data is cached per data configuration (`data/interim/prepared_<key>/`), so reruns and ablations resume
+instead of starting from scratch.
 `stress` runs the rate-shock stress test (stretch goal, writes `reports/stress_test.md`). `benchmark` exports the open
 benchmark table (stretch goal, sector level, no addresses).
 Every data decision lives in `configs/base.yaml`, so any of them can be changed from the command line:
@@ -115,12 +119,29 @@ fairvalue ablate --only 2,7,M      # run selected ablations only
 ## Results
 
 <!-- RESULTS -->
-TODO(parent): headline table on the out-of-time test period (Aug 2025 – Jul 2026) comparing:
-- area-median baseline;
-- linear baseline;
-- the final model, with MdAPE, ±10%, ±20%, 80/90% coverage and width.
+**Out-of-time test:** 120,103 category-A sales from **Aug 2025 to Jul 2026**, none of them seen in training or
+calibration. Intervals are 80% and 90% conformal bands.
 
-Also add the ablation summary (largest |ΔMdAPE| per decision vs model family) and a link to the reports.
+| Model | MdAPE | Within ±10% | Within ±20% | 80% coverage | 90% coverage | 80% band width |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline: area median by type | 17.2% | 31.5% | 56.1% | 79.8% | 89.9% | 66% |
+| Baseline: linear (ridge) | 11.8% | 43.6% | 71.6% | 79.1% | 89.6% | 50% |
+| **Fair-value engine** (LightGBM, rungs A+B+C, conformal D) | **9.5%** | **51.9%** | **79.0%** | **78.7%** | **89.4%** | **38%** |
+
+**How to read it:**
+- **Accuracy.** The proposal's Strong gate of single-digit median error is met: 9.5%, down from 17.2% for the
+  area-median baseline. About half of all sales land within ±10% of our estimate.
+- **Honest bands.** The real coverage of the bands is within ~1.3 pp of what they claim (78.7% vs 80%, 89.4% vs
+  90%), inside the proposal's ~3 pp gate. The bands are also much narrower than the baselines'.
+- **Where it is hard.**
+  - By property type, terraced homes are easiest (7.9%), while flats (10.6%) and detached houses (12.0%) are
+    hardest.
+  - A home's own sale history matters most: first sales score 13.2% against 8.7% for homes that sold before.
+  - Prime central London (Westminster, Kensington & Chelsea) and homes over £2m remain the weakest segments.
+
+<!-- ABLATION_SUMMARY -->
+TODO(parent): ablation summary goes here: the largest |ΔMdAPE| per data decision vs the model-family effect.
+<!-- /ABLATION_SUMMARY -->
 <!-- /RESULTS -->
 
 Full reports: [`reports/evaluation.md`](reports/evaluation.md), [`reports/ablation_report.md`](reports/ablation_report.md),
@@ -162,7 +183,8 @@ guide ends with exercises. To see how the six team workstreams map onto the code
 - **Rents are area-level** (local authority) and not quality-adjusted. **Yields are gross**: no costs, voids, tax or
   financing.
 - **Past growth is not a forecast.** Intervals are calibrated on recent data; a sudden market shock can break them.
-- Flats, detached houses and homes over £2m are the hardest segments (see the segment tables).
+- Hardest segments: flats, detached houses, first sales, homes over £1m and prime central London. Bands under-cover
+  the price extremes (see the [model card](docs/model_card.md) segment tables).
 - The optimizer ranks **areas and property profiles**, not listings. Open data contains no listings.
 
 ## Attribution

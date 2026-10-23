@@ -6,8 +6,9 @@ Short notes on every idea in the project. Each topic answers three questions: **
 ---
 
 ## 1. Time-aware splits and leakage
-**What.** We train on the past (2010 – Oct 2024), tune intervals on the next six months, and test on the most recent
-year (Aug 2025 – Jul 2026). We never split at random.
+**What.** We train on the past (2010 – Oct 2024), tune intervals on the next six months (Feb – Jul 2025), and test on
+the most recent year (Aug 2025 – Jul 2026). We never split at random. Older sales (1995 – 2009) are used only as
+history for past-only features (see 3b).
 **Why.** A random split lets the model peek at next month's prices of the same street, which inflates accuracy. Real
 users always predict *forward* in time. "Leakage" is any path by which information the model would not have at
 prediction time sneaks into training.
@@ -27,6 +28,19 @@ learns `log price − index`, a property's premium over its local market, and we
 the market level forward, while the trees learn the stable "this street is 20% above the borough" part. Sales reach
 the registry weeks after completion, so month *m* only uses sales up to *m − 2* (`as_of_lag_months: 1`).
 **Where.** `models/price_index.py`, ablation 7.
+
+### 3b. Long sale history, recent training rows
+**What.**
+- Sales since **1995** are kept as *history*. They feed the local index and the repeat-sale and area features.
+- The model only **trains** on sales from **2010** (`split.train_start`).
+
+**Why.**
+- History is evidence. A home last sold in 2003 now has a known previous price, so the share of test homes with a
+  previous sale rose from 51% to 76%, and MdAPE fell from 10.1% to 9.5%.
+- Training on 1990s rows would teach the model old price relationships.
+
+This is a pure *data* decision with a bigger payoff than most model tweaks.
+**Where.** `configs/base.yaml` (`data_window.start`, `split.train_start`), ablation H.
 
 ## 4. Shrinkage: `(n·mean + K·prior) / (n + K)`
 **What.** A weighted average of a small group's own mean and a broader prior, weighted by group size `n` against a
@@ -67,10 +81,15 @@ Prices drift, so we **measure** coverage on the later test period instead of tru
 **Where.** `models/conformal.py`, `reports/coverage_by_month.csv`.
 
 ## 8. Mondrian conformal
-**What.** Conformal prediction done separately inside groups. Here the groups are property types.
-**Why.** Flats are harder to price than terraces. One global `q` would be too wide for terraces and too narrow for
-flats. Per-group `q` gives each type honest coverage.
-**Where.** `ConformalCalibrator(method="mondrian", group_by=["property_type"])`.
+**What.** Conformal prediction done separately inside groups. Here the groups are **property type × "sold before?"**,
+which makes 8 groups.
+**Why.** Some homes are easier to price than others. One shared `q` is too wide for easy cases and too narrow for
+hard ones, even when overall coverage looks fine. A real example from this project:
+- Grouping by type alone gave homes that sold before 88.6% coverage for the 80% band, but first sales only 72.3%.
+- Adding "sold before?" as a group brought both to about 79%.
+
+Always check coverage *by segment*.
+**Where.** `ConformalCalibrator(method="mondrian", group_by=["property_type", "has_prev"])`.
 
 ## 9. Evaluation metrics
 | Metric | Meaning |
@@ -164,11 +183,14 @@ Run each on the synthetic data first (`--config synthetic`, seconds), then on re
 `reports/evaluation.md` before and after.
 
 1. **No outlier cleaning:** `fairvalue run --set cleaning.outlier_rule=none`. Does MdAPE or coverage move more?
-2. **Global vs Mondrian intervals:** `--set conformal.method=global`. Compare coverage for flats and terraces.
+2. **Global vs Mondrian intervals:** `--set conformal.method=global`, or `conformal.group_by=[property_type]`.
+   Compare coverage for first sales vs repeat sales in `reports/evaluation.md`.
 3. **Ignore the registration lag:** `--set features.as_of_lag_months=0`. Accuracy may "improve". Why is that
    misleading?
 4. **Smaller catchment:** `--set catchment.radius_km=25`. Is inner London easier or harder to price?
 5. **Short memory:** `--set split.train_years=3`. Compare with ablation 6.
+   Then try `--set data_window.start=2010-01-01` (less *history*, same training rows) and watch how many test homes
+   lose their previous sale.
 6. **Weaker shrinkage:** `--set index.shrink_k=2`. Is the index noisier? Plot it in the app's Area explorer.
 7. **Other model families:** `--set model.family=hgb`, then `model.family=ridge`. Is the gap bigger or smaller than
    the biggest data decision?

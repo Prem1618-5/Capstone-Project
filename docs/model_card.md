@@ -16,8 +16,8 @@
 | Baseline 2 | Ridge regression on the same features (one-hot type and borough) | The classic hedonic approach |
 | **A** | LightGBM gradient-boosted trees on **log price** | Strong default for mixed tabular data; the log tames skew |
 | **B** | Target = log price − **local price index** (LAD × type, past-only); add it back at prediction | Separates market movement from property differences |
-| **C** | **Repeat-sale** features: previous price (index-adjusted), years since, sale count | Strong signal for the ~half of homes that sold before |
-| **D** | **Mondrian split-conformal** intervals by property type, 80% and 90% | Bands whose real coverage we can check |
+| **C** | **Repeat-sale** features: previous price (index-adjusted), years since, sale count | Strong signal: 76% of test homes sold before (history since 1995) |
+| **D** | **Mondrian split-conformal** intervals by **property type × sold before?**, 80% and 90% | Bands whose real coverage we can check, honest for each group |
 
 **LightGBM settings** (`configs/base.yaml: model.lgbm`):
 - learning rate 0.05, 255 leaves, ≥40 rows per leaf;
@@ -34,7 +34,7 @@ month (lag = 1 month).
 - **Location:** x/y km from Charing Cross, distance, bearing, two rotated coordinate pairs.
 - **Time:** months since 2010, calendar month.
 - **Area price levels:** shrunk trailing means of (log price − index) in the same **postcode** (60 months), **street**
-  (60), **sector** (24) and **district** (24), each with its sale count.
+  (street + postcode district, 60), **sector** (24) and **district** (24), each with its sale count.
 - **Market level:** `log_index` (rung B).
 - **Neighbourhood:** 8 IoD 2025 domain scores of the LSOA.
 - **Repeat sale:** `prev_value`, `years_since_prev`, `has_prev`, `n_prev_sales` (rung C).
@@ -43,6 +43,9 @@ month (lag = 1 month).
 
 ## Data splits (`configs/base.yaml: split`)
 
+Sale **history** from 1995 feeds the index and the repeat-sale and area features. Training **rows** start in 2010
+(`split.train_start`), so the model learns today's price relationships.
+
 | Set | Period | Rows from |
 |---|---|---|
 | Train | 2010-01 → 2024-10 | `in_history` (configured cleaning) |
@@ -50,24 +53,100 @@ month (lag = 1 month).
 | Calibration (conformal) | 2025-02 → 2025-07 | `in_eval` (fixed filter) |
 | **Test (out of time)** | **2025-08 → 2026-07** | `in_eval` (fixed filter) |
 
-**Production model** (the one in `artifacts/`):
-- trained on everything before 2026-02;
+**Production model** (the one in `artifacts/model/lgbm_model.txt.gz`, built by `fairvalue export`):
+- trained on rows from 2010 up to 2026-01;
 - conformal quantiles recalibrated on **2026-02 → 2026-07**;
 - serves valuations at the **2026-09** market level (data end + 1 month + registration lag).
 
 ## Performance (out-of-time test)
 
 <!-- METRICS -->
-TODO(parent): headline table from `reports/evaluation.md`: baselines vs final model, with MdAPE, within ±10/±20%,
-80/90% coverage and widths.
+**Test set:** 120,103 sales, Aug 2025 – Jul 2026, never seen in training or calibration.
+
+| Model | MdAPE | ±10% | ±20% | Cov 80 | Cov 90 | Width 80 |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline: area median by type | 17.2% | 31.5% | 56.1% | 79.8% | 89.9% | 66% |
+| Baseline: linear (ridge) | 11.8% | 43.6% | 71.6% | 79.1% | 89.6% | 50% |
+| **Fair-value engine** | **9.5%** | **51.9%** | **79.0%** | **78.7%** | **89.4%** | **38%** |
+
+**Coverage:**
+- **Calibration period:** 80.0% / 90.0%, as designed.
+- **Test, month by month** (`reports/coverage_by_month.csv`): 78.0–79.5% for the 80% band and 88.5–90.0% for the
+  90% band. Mild, stable under-coverage, with no collapse over the year.
+- **Why "type × sold before?" groups:** with groups by type alone, homes that sold before were over-covered (88.6%
+  in the 80% band) and first sales under-covered (72.3%). Separate groups bring both to ~78.5–79% / ~89–89.5%.
+
+**Top drivers** (share of LightGBM gain):
+
+| Feature | Gain share |
+|---|---:|
+| Postcode price level | 28.7% |
+| Previous sale (index-adjusted) | 26.4% |
+| Street price level | 17.3% |
+| Sector level | 2.5% |
+| Years since previous sale | 2.2% |
+| Local index | 2.0% |
+
+Together, location and the home's own sale history account for over 70% of the model's gain.
 <!-- /METRICS -->
 
 ### Segments
 
 <!-- SEGMENTS -->
-TODO(parent): segment tables (property type, price band, distance band, new build, tenure, repeat sale).
-Borough-level results are in `reports/evaluation.md`.
+| Segment | n | MdAPE | ±10% | Cov 80 | Cov 90 | Width 80 |
+|---|---:|---:|---:|---:|---:|---:|
+| **Type:** Terraced | 34,152 | 7.9% | 59.5% | 79.5% | 89.9% | 31% |
+| Semi-detached | 26,116 | 9.0% | 54.2% | 79.0% | 89.4% | 34% |
+| Flat/maisonette | 43,914 | 10.6% | 47.8% | 78.1% | 88.8% | 38% |
+| Detached | 15,921 | 12.0% | 43.2% | 78.2% | 89.5% | 43% |
+| **Price:** <£250k | 10,050 | 13.3% | 40.5% | 66.4% | 78.6% | 38% |
+| £250k–500k | 53,432 | 8.1% | 58.6% | 84.7% | 93.3% | 38% |
+| £500k–1m | 44,574 | 9.7% | 51.1% | 79.3% | 90.7% | 38% |
+| £1m–2m | 9,830 | 13.8% | 37.9% | 65.0% | 80.7% | 43% |
+| >£2m | 2,217 | 24.0% | 21.4% | 40.3% | 53.9% | 43% |
+| **Distance:** 0–10 km | 25,788 | 12.3% | 42.1% | 70.9% | 84.0% | 38% |
+| 10–20 km | 33,723 | 9.5% | 52.2% | 79.2% | 89.9% | 38% |
+| 20–35 km | 30,209 | 8.7% | 55.6% | 81.6% | 91.2% | 38% |
+| 35–50 km | 30,383 | 8.6% | 56.3% | 81.9% | 91.4% | 38% |
+| **History:** Sold before | 91,237 | 8.7% | 55.8% | 78.8% | 89.5% | 38% |
+| First sale in data | 28,866 | 13.2% | 39.8% | 78.5% | 89.0% | 45% |
+| **Tenure:** Freehold | 75,121 | 8.9% | 54.5% | 79.4% | 89.9% | 34% |
+| Leasehold | 44,982 | 10.7% | 47.6% | 77.6% | 88.4% | 38% |
+| **New build:** Existing | 118,494 | 9.5% | 52.1% | 78.7% | 89.3% | 38% |
+| New build | 1,609 | 15.7% | 34.6% | 83.0% | 91.5% | 80% |
+
+**Boroughs** (MdAPE, 80% / 90% coverage):
+
+| Best 3 | MdAPE | Cov 80 / 90 | Worst 3 | MdAPE | Cov 80 / 90 |
+|---|---:|---:|---|---:|---:|
+| Crawley | 6.1% | 90.1% / 95.7% | Camden | 15.5% | 62.6% / 77.7% |
+| Harlow | 6.6% | 89.5% / 96.2% | Westminster | 19.1% | 56.6% / 70.9% |
+| Broxbourne | 7.0% | 86.2% / 93.9% | Kensington and Chelsea | 19.4% | 56.1% / 69.4% |
+
+**What this tells us:**
+- **Price extremes.** Errors and coverage are worst at both ends of the price range: below £250k and above £1m.
+  The bands are calibrated per type and sale history, not per price, so the middle of the market is over-covered
+  and the extremes are under-covered. **Prime central London is the weakest area.**
+- **Next step.** Mondrian groups by price band, or adaptive interval widths, would make bands fairer across price
+  levels.
+- **New builds.** Their bands are wide (80%) because they have no sale history.
+
+All boroughs are listed in `reports/evaluation.md`.
 <!-- /SEGMENTS -->
+
+## Strong-tier gates (proposal section 3)
+
+- [x] **Single-digit median error out of time:** 9.5% MdAPE on Aug 2025 – Jul 2026, with segment tables reported.
+- [x] **Interval coverage within ~3 pp of nominal:** 78.7% (80% band), 89.4% (90% band).
+- [ ] **Published sales-to-EPC match rate and provenance logs:** *partly met.*
+  - Provenance logs are published in `reports/provenance.md`.
+  - The real EPC match rate is pending EPC access, which needs a personal sign-in. Until then, the matcher's
+    precision and recall are measured on a simulated golden sample (ablation 4).
+- [x] **Ablation study of data decisions vs model choice:** see `reports/ablation_report.md`.
+- [x] **Tests, CI, data card, model card, one-command run, demo app:** `make test`, `.github/workflows/ci.yml`,
+  `docs/`, `make all`, `make app`.
+- [ ] **Deployed demo:** Docker image and hosting guide in `docs/deployment.md`. It was not deployed from this
+  build environment.
 
 ## Ethical considerations
 
@@ -89,8 +168,8 @@ Borough-level results are in `reports/evaluation.md`.
 - **Drift breaks exchangeability.** Conformal coverage is guaranteed only when calibration and test data look
   alike. House prices drift, so coverage is *measured* on the later test period and the production model is
   recalibrated on the latest 6 months.
-- **Hardest segments.** Flats (no floor area, no lease length), detached houses and homes over £2m have the
-  largest errors and the widest or least-covered bands.
+- **Hardest segments.** Flats (no floor area, no lease length), detached houses, first sales, homes over £1m and
+  prime central London have the largest errors. Bands under-cover the price extremes (see Segments).
 - **No property size or condition in this build.** Two homes of the same type on the same street can differ a lot.
   The band reflects this honestly by being wide.
 - **Index lag.** The local index trails the market by the registration lag, so sharp turns show up with a delay.
