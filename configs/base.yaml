@@ -10,7 +10,8 @@ paths:
   reports: reports
 
 sources:
-  ppd_years: [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+  ppd_years: [1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010,
+              2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
   ppd_url: "https://price-paid-data.publicdata.landregistry.gov.uk/pp-{year}.csv"
   codepoint_url: "https://api.os.uk/downloads/v1/products/CodePointOpen/downloads?area=GB&format=CSV&redirect"
   lookup_url: "https://www.arcgis.com/sharing/rest/content/items/c4f84c38814d4b82aa4760ade686c3cc/data"
@@ -38,7 +39,7 @@ catchment:
   load_ring_km: 70                # how much we keep from the raw files
 
 data_window:
-  start: "2010-01-01"
+  start: "1995-01-01"             # sale HISTORY (index, repeat sales); ablation H cuts it to 2010
   end: "2026-07-31"               # August 2026 is only ~1/3 registered (lag), so excluded
 
 cleaning:
@@ -70,7 +71,8 @@ index:
   level: "lad"                    # index area = local authority district
 
 split:
-  train_years: null               # ablation 6: 3 | 5 | 10 | null(all)
+  train_start: "2010-01-01"       # model TRAINING rows start here (ablation 6 also tries 1995)
+  train_years: null               # ablation 6: 3 | 5 | 10 | null(since train_start)
   calib_start: "2025-02-01"
   test_start: "2025-08-01"
   test_end: "2026-07-31"
@@ -103,7 +105,7 @@ ablation:
 conformal:
   levels: [0.8, 0.9]
   method: "mondrian"              # global | mondrian
-  group_by: ["property_type"]
+  group_by: ["property_type", "has_prev"]  # separate bands for type x "sold before?"
 
 production:
   calib_months: 6                 # final model: train on everything before, calibrate on the latest 6 months

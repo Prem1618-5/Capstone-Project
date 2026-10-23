@@ -12,8 +12,9 @@ If calibration and test are exchangeable this guarantees >= `level` coverage.
 House prices drift over time, so exchangeability can break - which is why we
 *measure* coverage on the later test period instead of assuming it.
 
-"Mondrian" conformal repeats the recipe inside groups (default: property type),
-so flats - the hardest segment - get their own, wider intervals.
+"Mondrian" conformal repeats the recipe inside groups (default: property type x
+whether the home has a previous registered sale), so flats and first-time sales -
+the hardest cases - get their own, wider intervals, and repeat sales narrower ones.
 """
 
 from __future__ import annotations
@@ -42,7 +43,10 @@ class ConformalCalibrator:
         self.group_q: dict[float, dict[tuple, float]] = {}
 
     def _keys(self, df: pd.DataFrame) -> list[tuple]:
-        return list(zip(*[df[c].astype(str) for c in self.group_by], strict=False))
+        cols = [c for c in self.group_by if c in df.columns]
+        if not cols:
+            return [()] * len(df)
+        return list(zip(*[df[c].astype(str) for c in cols], strict=False))
 
     def fit(self, calib: pd.DataFrame, yhat: np.ndarray) -> ConformalCalibrator:
         scores = np.abs(calib["target"].to_numpy(float) - yhat)

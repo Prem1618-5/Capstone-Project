@@ -6,6 +6,7 @@ Contract 4 (predict interface): a property profile goes in; a point estimate and
 
 from __future__ import annotations
 
+import gzip
 import json
 import logging
 import pickle
@@ -77,7 +78,8 @@ class FairValueModel:
     def save(self, directory: Path) -> None:
         directory.mkdir(parents=True, exist_ok=True)
         if isinstance(self.estimator, LGBMModel):
-            self.estimator.booster.save_model(str(directory / "lgbm_model.txt"))
+            with gzip.open(directory / "lgbm_model.txt.gz", "wt") as fh:
+                fh.write(self.estimator.booster.model_to_string())
             est = None
         else:
             est = self.estimator
@@ -99,7 +101,8 @@ class FairValueModel:
                                   "index.use": meta["index_use"]})
         obj = cls(cfg, meta["features"])
         if meta["family"] == "lgbm":
-            obj.estimator.booster = lgb.Booster(model_file=str(directory / "lgbm_model.txt"))
+            with gzip.open(directory / "lgbm_model.txt.gz", "rt") as fh:
+                obj.estimator.booster = lgb.Booster(model_str=fh.read())
             obj.estimator.best_iteration = meta.get("best_iteration")
         else:
             with open(directory / "estimator.pkl", "rb") as fh:

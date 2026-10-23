@@ -178,8 +178,12 @@ def export_artifacts(prep: Prepared, model: FairValueModel, mf_p: pd.DataFrame, 
     hist = prep.clean[prep.clean["in_history"]]
     street_of = (prep.mf.loc[prep.mf["in_history"], ["postcode", "street"]]
                  .groupby("postcode")["street"].agg(lambda s: s.mode().iat[0]))
-    geo = prep.geo[prep.geo["dist_km"] <= radius].copy()
+    # Live postcodes only (terminated ones fall back to their sector centroid in the service).
+    live = ~prep.geo["terminated"].fillna(False).astype(bool)
+    geo = prep.geo[(prep.geo["dist_km"] <= radius) & live].copy()
     geo["street_key"] = geo["postcode"].map(street_of)
+    for c in ["easting", "northing", "lat", "lon", "dist_km", "imd_decile", *IMD_FEATURES]:
+        geo[c] = geo[c].astype("float32")
     geo_cols = ["postcode", "sector", "district", "lad", "lad_name", "easting", "northing", "lat", "lon", "dist_km",
                 "street_key", "imd_decile", *IMD_FEATURES]
     geo[geo_cols].to_parquet(out / "geo_postcodes.parquet", index=False)
