@@ -12,6 +12,7 @@ local index when rung B is on); `predict` always returns values in target space.
 
 from __future__ import annotations
 
+import gc
 import logging
 
 import lightgbm as lgb
@@ -119,7 +120,7 @@ class LGBMModel:
 
     def fit(self, train: pd.DataFrame, valid: pd.DataFrame | None = None, refit: bool = True) -> LGBMModel:
         m = self.cfg["model"]["lgbm"]
-        dtrain = lgb.Dataset(train[self.features], train["target"].to_numpy(float), free_raw_data=False)
+        dtrain = lgb.Dataset(train[self.features], train["target"].to_numpy(float))
         if valid is not None and len(valid):
             dvalid = lgb.Dataset(valid[self.features], valid["target"].to_numpy(float), reference=dtrain)
             booster = lgb.train(self.params(), dtrain, num_boost_round=m["num_boost_round"], valid_sets=[dvalid],
@@ -128,8 +129,11 @@ class LGBMModel:
             log.info("LightGBM early stopping at %d rounds", self.best_iteration)
             if refit:
                 # Refit on train + inner validation so the most recent months are learned too.
-                both = pd.concat([train, valid])
+                del booster, dtrain, dvalid
+                gc.collect()
+                both = pd.concat([train[self.features + ["target"]], valid[self.features + ["target"]]])
                 dall = lgb.Dataset(both[self.features], both["target"].to_numpy(float))
+                del both
                 booster = lgb.train(self.params(), dall, num_boost_round=int(self.best_iteration * 1.05))
         else:
             self.best_iteration = m["num_boost_round"]

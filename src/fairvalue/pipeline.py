@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import gc
 import json
 import logging
 import time
@@ -43,7 +44,7 @@ log = logging.getLogger(__name__)
 class Prepared:
     cfg: Config
     geo: pd.DataFrame
-    clean: pd.DataFrame
+    recent: pd.DataFrame  # cleaned history rows from the last 3 years (full clean table is dropped)
     prov: ProvenanceLog
     mf: pd.DataFrame
     idx: pd.DataFrame
@@ -72,11 +73,16 @@ def prepare(cfg: Config, use_cache: bool = True) -> Prepared:
 
     check_clean_sales(clean)
     mf, idx = build_model_features(cfg, clean, geo, epc_feats)
+    # Keep only recent cleaned rows (comparables, matching experiment); the full table is no longer needed.
+    end = pd.Timestamp(cfg["data_window"]["end"])
+    recent = clean[clean["in_history"] & (clean["date"] > end - pd.DateOffset(years=3))].copy()
+    del clean
+    gc.collect()
     check_model_features(mf)
     check_area_index(idx)
     log.info("model_features: %d rows, %d features (%.0fs)", len(mf), len(mf.attrs["feature_columns"]),
              time.time() - t)
-    return Prepared(cfg, geo, clean, prov, mf, idx, epc_report)
+    return Prepared(cfg, geo, recent, prov, mf, idx, epc_report)
 
 
 # ---------------------------------------------------------------------------
@@ -107,7 +113,7 @@ def production_splits(cfg: Config, mf: pd.DataFrame) -> pd.DataFrame:
     calib_start = end - pd.DateOffset(months=int(cfg["production"]["calib_months"]))
     pc = cfg.with_overrides({"split.calib_start": str(calib_start.date()), "split.test_start": str(end.date()),
                              "split.test_end": str(end.date())})
-    out = mf.copy()
+    out = mf.copy(deep=False)  # copy-on-write: only the new split column is materialised
     out["split"] = assign_splits(pc, out)
     return out
 
@@ -175,7 +181,7 @@ def export_artifacts(prep: Prepared, model: FairValueModel, mf_p: pd.DataFrame, 
 
     model.save(out / "model")
 
-    hist = prep.clean[prep.clean["in_history"]]
+    hist = prep.recent
     street_of = (prep.mf.loc[prep.mf["in_history"], ["postcode", "street"]]
                  .groupby("postcode")["street"].agg(lambda s: s.mode().iat[0]))
     # Live postcodes only (terminated ones fall back to their sector centroid in the service).
@@ -334,6 +340,10 @@ def run(cfg: Config, baselines: bool = True, use_cache: bool = True) -> dict:
     prep = prepare(cfg, use_cache=use_cache)
     model, results = fit_and_evaluate(prep, baselines=baselines)
     write_reports(prep, model, results)
+    del model
+    for r in results:
+        r.predictions = None
+    gc.collect()
     prod, mf_p = fit_production(prep)
     meta = export_artifacts(prep, prod, mf_p, results)
     log.info("Pipeline finished in %.1f min", (time.time() - t0) / 60)

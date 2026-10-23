@@ -6,6 +6,7 @@ Contract 4 (predict interface): a property profile goes in; a point estimate and
 
 from __future__ import annotations
 
+import gc
 import gzip
 import json
 import logging
@@ -32,8 +33,12 @@ class FairValueModel:
 
     # -- training ----------------------------------------------------------
     def fit(self, mf: pd.DataFrame) -> FairValueModel:
-        train = mf[mf["split"] == "train"]
-        valid = mf[mf["split"] == "inner_valid"]
+        # Copy only the columns estimators use: the full table is several GB with 30 years of history.
+        cols = list(dict.fromkeys([*self.features, "target", "price", "date", "district", "lad", "property_type",
+                                   "log_index_row", *self.calibrator.group_by]))
+        cols = [c for c in cols if c in mf.columns]
+        train = mf.loc[mf["split"] == "train", cols]
+        valid = mf.loc[mf["split"] == "inner_valid", cols]
         cap = self.cfg["model"].get("max_train_rows")
         if cap and len(train) > cap:
             train = train.sample(int(cap), random_state=self.cfg["seed"])
@@ -42,7 +47,9 @@ class FairValueModel:
             self.estimator.fit(train, valid, refit=self.cfg["model"].get("refit", True))
         else:
             self.estimator.fit(train, valid)
-        calib = mf[mf["split"] == "calib"]
+        del train, valid
+        gc.collect()
+        calib = mf.loc[mf["split"] == "calib", cols]
         self.calibrator.fit(calib, self.estimator.predict(calib))
         return self
 

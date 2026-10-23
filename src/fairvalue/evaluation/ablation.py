@@ -12,6 +12,7 @@ columns, the target transform or the training window reuse the prepared data.
 
 from __future__ import annotations
 
+import gc
 import json
 import logging
 import time
@@ -113,10 +114,8 @@ class AblationRunner:
     def _prepared(self, cfg: Config):
         key = data_key(cfg)
         if key not in self.cache:
-            ref_key = data_key(self.base)
-            for k in list(self.cache):  # keep the reference data plus at most one other
-                if k != ref_key:
-                    del self.cache[k]
+            self.cache.clear()  # one prepared dataset at a time: each is several GB on real data
+            gc.collect()
             self.cache[key] = self.prepare(cfg)
         return self.cache[key]
 
@@ -155,6 +154,17 @@ class AblationRunner:
         self.ref_ape = np.load(self.out_dir / ref["ape_file"])
         summary = {"reference": ref, "ablations": []}
         epc_on = self._prepared(self.base).epc_report is not None
+        selected = [ab for ab in ABLATIONS if (not only or ab.key in only) and (epc_on or not ab.needs_epc)]
+        if not epc_on and (not only or "4" in only):
+            self.matching = self.matching_experiment()
+        # Pass 1: score every variant, grouped so each prepared dataset is built once.
+        ref_key = data_key(self.base)
+        todo = [v for ab in selected for v in ab.variants]
+        keys = {id(v): data_key(self.base.with_overrides(v.overrides)) for v in todo}
+        todo.sort(key=lambda v: (keys[id(v)] != ref_key, keys[id(v)]))  # reference data first, then grouped
+        for v in todo:
+            self.run_variant(v)
+        # Pass 2: assemble the report from the (now cached) results.
         for ab in ABLATIONS:
             if only and ab.key not in only:
                 continue
@@ -163,7 +173,7 @@ class AblationRunner:
                 entry["skipped"] = ("EPC bulk data is not available in this build (it needs a free personal "
                                     "sign-in). Run with EPC files in data/raw/epc/ to measure this effect.")
                 if ab.key == "4":
-                    entry["matching_experiment"] = self.matching_experiment()
+                    entry["matching_experiment"] = getattr(self, "matching", None) or self.matching_experiment()
                 summary["ablations"].append(entry)
                 continue
             for v in ab.variants:
@@ -181,8 +191,8 @@ class AblationRunner:
 
     def matching_experiment(self) -> list[dict]:
         """Strict vs fuzzy matching on a SIMULATED golden sample built from real sale addresses."""
-        clean = self._prepared(self.base).clean
-        sample = clean[clean["in_history"]].sample(min(200_000, len(clean)), random_state=0)
+        recent = self._prepared(self.base).recent
+        sample = recent.sample(min(200_000, len(recent)), random_state=0)
         df = run_matching_experiment(sample, n=20_000, seed=0, threshold=self.base["epc"]["fuzzy_threshold"])
         return df.to_dict(orient="records")
 
