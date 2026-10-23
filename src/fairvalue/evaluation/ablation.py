@@ -241,17 +241,26 @@ def ablation_markdown(summary: dict, cfg: Config) -> str:
                          f"[{100 * ci[0]:+.2f}, {100 * ci[1]:+.2f}] | {fmt_pct(m['within_10'])} | {fmt_pct(m['within_20'])} | "
                          f"{fmt_pct(m['coverage_80'])} | {fmt_pct(m['coverage_90'])} | {fmt_pct(m['width_80'], 0)} |")
         lines.append("")
-        if e["kind"] in ("data", "model"):
-            ranking.append((e["title"], e["kind"], _effect_size(e)))
+        if e["kind"] == "data":
+            ranking.append((e["title"], "data decision", _effect_size(e)))
+        elif e["kind"] == "model":  # each model swap is its own yardstick
+            for v in e["variants"]:
+                if "(reference)" not in v["label"]:
+                    ranking.append((f"Model: LightGBM -> {v['label']}", "model swap", abs(v["delta_mdape"])))
     ranking.sort(key=lambda r: -r[2] if np.isfinite(r[2]) else 0)
     lines += ["## Summary: size of each effect", "",
-              "Largest |ΔMdAPE| among each decision's alternatives versus the reference:", "",
-              "| Decision | Type | Largest |ΔMdAPE| (pp) |", "|---|---|---:|"]
+              "Largest |ΔMdAPE| among each data decision's alternatives, next to each model swap:", "",
+              "| Change | Type | Largest |ΔMdAPE| (pp) |", "|---|---|---:|"]
     lines += [f"| {t} | {k} | {100 * s:.2f} |" for t, k, s in ranking]
-    model_effect = next((s for t, k, s in ranking if k == "model"), float("nan"))
-    bigger = [t for t, k, s in ranking if k == "data" and s > model_effect]
-    lines += ["", f"Data decisions with a larger effect than switching LightGBM to the best/worst alternative model "
-              f"family ({100 * model_effect:.2f} pp): **{', '.join(bigger) if bigger else 'none'}**.", "",
+    swaps = {t: s for t, k, s in ranking if k == "model swap"}
+    data = [(t, s) for t, k, s in ranking if k == "data decision"]
+    lines.append("")
+    for t, s_model in swaps.items():
+        bigger = [d for d, s in data if s > s_model]
+        lines.append(f"- Data decisions with a larger effect than **{t.split('-> ')[-1]}** "
+                     f"({100 * s_model:.2f} pp): **{', '.join(bigger) if bigger else 'none'}**.")
+    lines += ["", "Reading: a swap to another tree ensemble is the fair comparison for 'model choice'; the linear "
+              "model and the area median show how much any flexible learner adds.", "",
               "![Effect sizes](ablation_effects.png)", ""]
     return "\n".join(lines) + "\n"
 
