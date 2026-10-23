@@ -1,0 +1,27 @@
+# Two services from one image: the Streamlit demo and the FastAPI service.
+#   docker compose up --build
+#   UI:  http://localhost:8501     API docs: http://localhost:8000/docs
+services:
+  app:
+    build: .
+    image: fairvalue:latest
+    ports:
+      - "8501:8501"
+    environment:
+      PORT: "8501"
+      FAIRVALUE_ARTIFACTS: /app/artifacts
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+
+  api:
+    image: fairvalue:latest
+    depends_on:
+      - app
+    command: ["uvicorn", "fairvalue.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    environment:
+      PORT: "8000"
+      FAIRVALUE_ARTIFACTS: /app/artifacts
+    volumes:
+      - ./artifacts:/app/artifacts:ro

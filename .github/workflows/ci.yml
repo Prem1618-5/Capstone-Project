@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -e ".[app,dev]"
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Tests (synthetic data, leakage checks, API contracts)
+        run: pytest -q
+
+      - name: End-to-end smoke run (synthetic data -> pipeline -> ablations)
+        run: python -m fairvalue.cli all --config synthetic
+
+      - name: Upload synthetic reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-reports
+          path: data/synthetic/reports
+          if-no-files-found: warn

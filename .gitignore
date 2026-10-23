@@ -1,0 +1,23 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Data: raw downloads, interim caches and synthetic runs are rebuilt by scripts
+# (licences forbid republishing some sources, and they are ~2.5 GB).
+data/
+
+# Ablation per-sale error arrays are large and rebuilt by `make ablate`
+reports/ape_*.npy
+
+# OS / editor
+.DS_Store
+*.log
+.env
+
+# Tracked on purpose: reports/*.md|json|csv|png and artifacts/ (derived, coarse tables + model)

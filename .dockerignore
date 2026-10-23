@@ -1,0 +1,18 @@
+# Raw and intermediate data never go into the image (licences + size); only artifacts/ does.
+data/
+reports/
+.venv/
+venv/
+.git/
+.github/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+notebooks/
+tests/
+docs/
+*.log
+.env
