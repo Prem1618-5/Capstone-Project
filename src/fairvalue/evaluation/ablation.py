@@ -13,6 +13,7 @@ columns, the target transform or the training window reuse the prepared data.
 from __future__ import annotations
 
 import gc
+import glob
 import json
 import logging
 import time
@@ -22,7 +23,7 @@ import numpy as np
 
 from fairvalue.config import Config
 from fairvalue.data.epc_match import run_matching_experiment
-from fairvalue.data.features import assign_splits, feature_columns
+from fairvalue.data.features import assign_splits, feature_columns, use_epc
 from fairvalue.evaluation.harness import evaluate, fmt_pct, paired_bootstrap_mdape
 from fairvalue.models.fairvalue_model import FairValueModel
 
@@ -153,7 +154,8 @@ class AblationRunner:
         ref = self.run_variant(REF)
         self.ref_ape = np.load(self.out_dir / ref["ape_file"])
         summary = {"reference": ref, "ablations": []}
-        epc_on = self._prepared(self.base).epc_report is not None
+        # Check the files, not the prepared data: loading a multi-GB dataset just to ask is wasteful.
+        epc_on = use_epc(self.base) and bool(glob.glob(str(self.base.raw_file("epc_glob"))))
         selected = [ab for ab in ABLATIONS if (not only or ab.key in only) and (epc_on or not ab.needs_epc)]
         if not epc_on and (not only or "4" in only):
             self.matching = self.matching_experiment()
