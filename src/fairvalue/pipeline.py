@@ -55,7 +55,43 @@ class Prepared:
         return self.mf.attrs["feature_columns"]
 
 
+def _prep_cache_dir(cfg: Config):
+    from fairvalue.evaluation.ablation import data_key
+
+    return cfg.path("interim") / f"prepared_{data_key(cfg)}"
+
+
+def _save_prepared(prep: Prepared) -> None:
+    d = _prep_cache_dir(prep.cfg)
+    d.mkdir(parents=True, exist_ok=True)
+    prep.mf.to_parquet(d / "mf.parquet", index=False)
+    prep.idx.to_parquet(d / "idx.parquet", index=False)
+    prep.recent.to_parquet(d / "recent.parquet", index=False)
+    prep.geo.to_parquet(d / "geo.parquet", index=False)
+    prep.prov.save(d / "provenance.json")
+    meta = {"feature_columns": prep.mf.attrs["feature_columns"], "epc_report": prep.epc_report}
+    (d / "prepared.json").write_text(json.dumps(meta, default=str))  # written last = cache complete
+
+
+def _load_prepared(cfg: Config) -> Prepared | None:
+    from fairvalue.data.cleaning import _load_prov
+
+    d = _prep_cache_dir(cfg)
+    if not (d / "prepared.json").exists():
+        return None
+    meta = json.loads((d / "prepared.json").read_text())
+    mf = pd.read_parquet(d / "mf.parquet")
+    mf.attrs["feature_columns"] = meta["feature_columns"]
+    log.info("Loaded prepared data from cache %s (%d rows)", d.name, len(mf))
+    return Prepared(cfg, pd.read_parquet(d / "geo.parquet"), pd.read_parquet(d / "recent.parquet"),
+                    _load_prov(d / "provenance.json"), mf, pd.read_parquet(d / "idx.parquet"), meta["epc_report"])
+
+
 def prepare(cfg: Config, use_cache: bool = True) -> Prepared:
+    """Clean -> (EPC) -> features. Cached on disk per data configuration, so a restart or a
+    later ablation with the same data settings skips straight to modelling."""
+    if use_cache and (cached := _load_prepared(cfg)) is not None:
+        return cached
     t = time.time()
     ring, geo, load_prov = load_ring_sales(cfg, use_cache=use_cache)
     clean, prov = clean_sales(cfg, ring, geo, load_prov)
@@ -82,7 +118,10 @@ def prepare(cfg: Config, use_cache: bool = True) -> Prepared:
     check_area_index(idx)
     log.info("model_features: %d rows, %d features (%.0fs)", len(mf), len(mf.attrs["feature_columns"]),
              time.time() - t)
-    return Prepared(cfg, geo, recent, prov, mf, idx, epc_report)
+    prep = Prepared(cfg, geo, recent, prov, mf, idx, epc_report)
+    if use_cache:
+        _save_prepared(prep)
+    return prep
 
 
 # ---------------------------------------------------------------------------
@@ -333,6 +372,22 @@ def export_benchmark(prep: Prepared) -> None:
     bench["month"] = bench["month"].astype(str)
     bench.to_parquet(out / "benchmark_sector_level.parquet", index=False)
     log.info("Benchmark written: %d rows, %d columns", len(bench), len(cols))
+
+
+def load_eval_results(cfg: Config) -> list[EvalResult]:
+    """Rebuild evaluation results from reports/evaluation.json (written by `run`)."""
+    payload = json.loads((cfg.path("reports") / "evaluation.json").read_text())
+    return [EvalResult(name=name, metrics=r["metrics"], calib_metrics=r.get("calib_metrics"),
+                       segments={k: pd.DataFrame(v) for k, v in r.get("segments", {}).items()})
+            for name, r in payload.items()]
+
+
+def export_only(cfg: Config) -> dict:
+    """Production fit + artifacts, reusing the saved evaluation (resume after an interruption)."""
+    prep = prepare(cfg)
+    results = load_eval_results(cfg)
+    prod, mf_p = fit_production(prep)
+    return export_artifacts(prep, prod, mf_p, results)
 
 
 def run(cfg: Config, baselines: bool = True, use_cache: bool = True) -> dict:

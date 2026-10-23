@@ -3,6 +3,7 @@
     fairvalue download                    # fetch all official sources (~2.5 GB)
     fairvalue synthetic                   # write the offline synthetic dataset
     fairvalue run --config base           # full pipeline -> reports/ and artifacts/
+    fairvalue export --config base        # production model + artifacts only (reuses saved evaluation)
     fairvalue ablate --config base        # ablation study -> reports/ablation_report.md
     fairvalue stress --config base        # rate-shock stress test -> reports/stress_test.md
     fairvalue benchmark --config base     # open benchmark table (sector-level, no addresses)
@@ -21,7 +22,7 @@ from fairvalue.config import load_config
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="fairvalue", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["download", "synthetic", "run", "ablate", "stress", "benchmark", "all"])
+    parser.add_argument("command", choices=["download", "synthetic", "run", "export", "ablate", "stress", "benchmark", "all"])
     parser.add_argument("--config", default="base", help="config name in configs/ or a YAML path")
     parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE",
                         help="dotted overrides, e.g. cleaning.outlier_rule=none")
@@ -51,6 +52,11 @@ def main(argv: list[str] | None = None) -> int:
         m = meta["metrics"]
         print(f"Test MdAPE {m['mdape']:.1%} | within 10% {m['within_10']:.1%} | "
               f"80% coverage {m['coverage_80']:.1%} | 90% coverage {m['coverage_90']:.1%}")
+    if args.command == "export":
+        from fairvalue.pipeline import export_only
+
+        meta = export_only(cfg)
+        print(f"Artifacts written; serving month {meta['serving_month']}")
     if args.command in ("ablate", "all"):
         from fairvalue.evaluation.ablation import AblationRunner
 
