@@ -1,0 +1,79 @@
+{
+  "features": [
+    "property_type",
+    "is_leasehold",
+    "is_new_build",
+    "x_km",
+    "y_km",
+    "dist_km",
+    "bearing",
+    "rot30_a",
+    "rot30_b",
+    "rot60_a",
+    "rot60_b",
+    "month_index",
+    "calendar_month",
+    "postcode_level",
+    "postcode_n",
+    "street_level",
+    "street_n",
+    "sector_level",
+    "sector_n",
+    "district_level",
+    "district_n",
+    "log_index",
+    "imd_score",
+    "imd_income",
+    "imd_employment",
+    "imd_education",
+    "imd_health",
+    "imd_crime",
+    "imd_barriers",
+    "imd_living_env",
+    "prev_value",
+    "years_since_prev",
+    "has_prev",
+    "n_prev_sales"
+  ],
+  "family": "lgbm",
+  "target": "log",
+  "index_use": true,
+  "conformal": {
+    "levels": [
+      0.8,
+      0.9
+    ],
+    "method": "mondrian",
+    "group_by": [
+      "property_type",
+      "has_prev"
+    ],
+    "global_q": {
+      "0.8": 0.1968471524701629,
+      "0.9": 0.28609015702121743
+    },
+    "group_q": {
+      "0.8": {
+        "D|0": 0.32845933395190474,
+        "D|1": 0.21186996725459806,
+        "F|0": 0.42325955398384935,
+        "F|1": 0.19242252524936743,
+        "S|0": 0.22196659539346614,
+        "S|1": 0.17141447611639915,
+        "T|0": 0.2217233287059435,
+        "T|1": 0.15352133162026294
+      },
+      "0.9": {
+        "D|0": 0.4650364219720843,
+        "D|1": 0.29275159990339084,
+        "F|0": 0.6245306767697566,
+        "F|1": 0.27132187628323495,
+        "S|0": 0.32159272516039666,
+        "S|1": 0.23891697144982083,
+        "T|0": 0.3266270309338155,
+        "T|1": 0.21824888511644705
+      }
+    }
+  },
+  "best_iteration": 3405
+}

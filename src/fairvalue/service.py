@@ -53,6 +53,24 @@ FEATURE_LABELS = {
 }
 
 
+def driver_label(feature: str, row: pd.Series) -> str:
+    """Name the driver by this property's actual value, so '+8% Tenure: freehold' reads correctly."""
+    v = row.get(feature)
+    if feature == "is_leasehold":
+        return "Tenure: leasehold" if v == 1 else "Tenure: freehold"
+    if feature == "is_new_build":
+        return "New build" if v == 1 else "Not a new build"
+    if feature == "property_type":
+        return f"Property type: {TYPE_NAMES.get(str(v), str(v)).lower()}"
+    if feature in ("has_prev", "prev_value", "years_since_prev", "n_prev_sales") and row.get("has_prev") != 1:
+        return "No previous sale on record"
+    if feature == "has_prev":
+        return "Has a previous registered sale"
+    if feature == "dist_km" and pd.notna(v):
+        return f"Distance from Charing Cross ({float(v):.0f} km)"
+    return FEATURE_LABELS.get(feature, feature)
+
+
 def _clean(v):
     """JSON-safe scalar."""
     if v is None:
@@ -168,7 +186,7 @@ class FairValueService:
         feats, loc, precision = self.profile_frame(profile)
         p = self.model.predict_frame(feats).iloc[0]
         drivers = [
-            {"feature": d["feature"], "label": FEATURE_LABELS.get(d["feature"], d["feature"]),
+            {"feature": d["feature"], "label": driver_label(d["feature"], feats.iloc[0]),
              "effect_pct": round(d["effect_pct"], 1)}
             for d in self.model.explain(feats, top=8)[0]
         ]
