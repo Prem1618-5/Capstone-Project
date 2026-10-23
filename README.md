@@ -140,7 +140,27 @@ calibration. Intervals are 80% and 90% conformal bands.
   - Prime central London (Westminster, Kensington & Chelsea) and homes over £2m remain the weakest segments.
 
 <!-- ABLATION_SUMMARY -->
-TODO(parent): ablation summary goes here: the largest |ΔMdAPE| per data decision vs the model-family effect.
+**Do data decisions matter more than model choice?** Mostly, yes. Each row changes one thing and is scored on the
+same test set (faster ablation settings; reference MdAPE 9.6%). Full tables with 95% paired-bootstrap intervals:
+[`reports/ablation_report.md`](reports/ablation_report.md).
+
+| Change | Type | Effect on MdAPE (pp) |
+|---|---|---:|
+| Repeat-sale features off (rung C) | data | +3.09 |
+| LightGBM → linear (ridge) | model | +2.21 |
+| Local index adjustment off (rung B) | data | +0.96 |
+| Sale history from 2010 instead of 1995 | data | +0.66 |
+| LightGBM → HistGradientBoosting | model | +0.19 |
+| Raw instead of log target | data | +0.18 |
+| Shorter training windows (3–10 years) | data | up to +0.17 |
+| Outlier rule (MAD vs hard limits vs none) | data | ≤ 0.06 (MAD trimming slightly *hurts*) |
+| Deprivation features, category B sales, 70 km edge ring | data | ≤ 0.03 |
+
+Three data decisions (sale history, index adjustment, history depth) each move accuracy **more than swapping to
+another tree model**, and one beats swapping to a linear model. Several "obvious" cleaning steps barely matter.
+EPC ablations need EPC bulk data; on a simulated golden sample the address matcher reaches 99.9% precision / 98.6% recall
+(fuzzy with number guard) vs 92.7% recall for strict exact matching. **Stress test**: across the Oct 2022 – Sep 2023 rate shock, coverage held
+(78.4% / 89.0%) while MdAPE rose to 10.7% ([`reports/stress_test.md`](reports/stress_test.md)).
 <!-- /ABLATION_SUMMARY -->
 <!-- /RESULTS -->
 

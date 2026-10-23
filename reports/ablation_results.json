@@ -1,0 +1,383 @@
+{
+  "50aca8d779": {
+    "label": "Reference",
+    "overrides": {},
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.09609694002505619,
+      "within_10": 0.5154492394028459,
+      "within_20": 0.7884399223999401,
+      "mape": 0.14550261228504335,
+      "median_log_error": -0.005699359117042323,
+      "coverage_80": 0.7893558029358134,
+      "width_80": 0.39028013365811476,
+      "coverage_90": 0.8945488455742154,
+      "width_90": 0.5531560390354319
+    },
+    "n_train": 2461584,
+    "seconds": 235.1,
+    "ape_file": "ape_50aca8d779.npy"
+  },
+  "cd6d1b87ae": {
+    "label": "IoD 2025 off",
+    "overrides": {
+      "features.neighbourhood": false
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.09642244387689013,
+      "within_10": 0.5144667493734545,
+      "within_20": 0.7859087616462537,
+      "mape": 0.14639720690047897,
+      "median_log_error": -0.004884294371596201,
+      "coverage_80": 0.789647219469955,
+      "width_80": 0.3909523865088479,
+      "coverage_90": 0.8938660982656553,
+      "width_90": 0.5579700547917618
+    },
+    "n_train": 2461584,
+    "seconds": 173.7,
+    "ape_file": "ape_cd6d1b87ae.npy"
+  },
+  "31f98c22f1": {
+    "label": "Since 1995, ~30 years",
+    "overrides": {
+      "split.train_start": "1995-01-01"
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.09553145969945036,
+      "within_10": 0.5182551643172943,
+      "within_20": 0.7908128856065211,
+      "mape": 0.14444734543394666,
+      "median_log_error": -0.006320183036701073,
+      "coverage_80": 0.7904215548321024,
+      "width_80": 0.3884659334455268,
+      "coverage_90": 0.8944905622673872,
+      "width_90": 0.553314020289505
+    },
+    "n_train": 5990924,
+    "seconds": 764.4,
+    "ape_file": "ape_31f98c22f1.npy"
+  },
+  "997ce8a09b": {
+    "label": "10 years",
+    "overrides": {
+      "split.train_years": 10
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.09600615973623199,
+      "within_10": 0.5160820295912675,
+      "within_20": 0.7875739989842052,
+      "mape": 0.1457191834849831,
+      "median_log_error": -0.005322756925412081,
+      "coverage_80": 0.7887146865607021,
+      "width_80": 0.3868773543703122,
+      "coverage_90": 0.8952898761896039,
+      "width_90": 0.5537856003196168
+    },
+    "n_train": 1605205,
+    "seconds": 115.9,
+    "ape_file": "ape_997ce8a09b.npy"
+  },
+  "e902e50c6e": {
+    "label": "5 years",
+    "overrides": {
+      "split.train_years": 5
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.09732589306506521,
+      "within_10": 0.5112611674978976,
+      "within_20": 0.784451678975546,
+      "mape": 0.14708684115922444,
+      "median_log_error": -0.0039544220415516,
+      "coverage_80": 0.7876239561043438,
+      "width_80": 0.38986893120009447,
+      "coverage_90": 0.8953148547496732,
+      "width_90": 0.5573108733526082
+    },
+    "n_train": 759556,
+    "seconds": 48.2,
+    "ape_file": "ape_e902e50c6e.npy"
+  },
+  "7b3d303dd7": {
+    "label": "3 years",
+    "overrides": {
+      "split.train_years": 3
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.09779401439650194,
+      "within_10": 0.5085967877571751,
+      "within_20": 0.7826115917171095,
+      "mape": 0.14769484437269048,
+      "median_log_error": -0.006303069642546154,
+      "coverage_80": 0.7885065318934581,
+      "width_80": 0.3983884036673684,
+      "coverage_90": 0.8957061855240919,
+      "width_90": 0.5687251980810694
+    },
+    "n_train": 413034,
+    "seconds": 27.2,
+    "ape_file": "ape_7b3d303dd7.npy"
+  },
+  "04254f7da1": {
+    "label": "Raw target",
+    "overrides": {
+      "model.target": "raw"
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.09791009367802826,
+      "within_10": 0.5082304355428258,
+      "within_20": 0.7807298735252242,
+      "mape": 0.1523086361260345,
+      "median_log_error": 0.007486629818719465,
+      "coverage_80": 0.7952673954855416,
+      "width_80": 0.4011560822577405,
+      "coverage_90": 0.8986286770521968,
+      "width_90": 0.5929409207786013
+    },
+    "n_train": 2461584,
+    "seconds": 206.0,
+    "ape_file": "ape_04254f7da1.npy"
+  },
+  "7e964204f0": {
+    "label": "Repeat-sale off",
+    "overrides": {
+      "features.repeat_sale": false
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.12697762304076582,
+      "within_10": 0.4086242641732513,
+      "within_20": 0.6890502318842993,
+      "mape": 0.18654879941047028,
+      "median_log_error": -0.008952163572639072,
+      "coverage_80": 0.7964413878087975,
+      "width_80": 0.46728901505520004,
+      "coverage_90": 0.8991782053737208,
+      "width_90": 0.6679530258301742
+    },
+    "n_train": 2461584,
+    "seconds": 146.5,
+    "ape_file": "ape_7e964204f0.npy"
+  },
+  "d6e707c922": {
+    "label": "HistGradientBoosting",
+    "overrides": {
+      "model.family": "hgb"
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.09801076703435256,
+      "within_10": 0.5078973880752354,
+      "within_20": 0.7811711614197814,
+      "mape": 0.14853328172005473,
+      "median_log_error": -0.001940627860568929,
+      "coverage_80": 0.7897554598969219,
+      "width_80": 0.3958497422130752,
+      "coverage_90": 0.8940409481861402,
+      "width_90": 0.5690603019166838
+    },
+    "n_train": 2461584,
+    "seconds": 196.6,
+    "ape_file": "ape_d6e707c922.npy"
+  },
+  "e7521c60f9": {
+    "label": "Linear (ridge)",
+    "overrides": {
+      "model.family": "ridge"
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.11820916886206118,
+      "within_10": 0.43578428515524176,
+      "within_20": 0.7164933432137416,
+      "mape": 0.17572232189873052,
+      "median_log_error": 0.018772549096799127,
+      "coverage_80": 0.791437349608253,
+      "width_80": 0.5001983787203829,
+      "coverage_90": 0.8955230094169171,
+      "width_90": 0.6995638966875544
+    },
+    "n_train": 2461584,
+    "seconds": 29.4,
+    "ape_file": "ape_e7521c60f9.npy"
+  },
+  "d5a8689970": {
+    "label": "Area median",
+    "overrides": {
+      "model.family": "area_median"
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.17181818181818204,
+      "within_10": 0.3152627328209953,
+      "within_20": 0.5605688450746442,
+      "mape": 0.25994396973001516,
+      "median_log_error": -7.771561172376099e-16,
+      "coverage_80": 0.7978901442928154,
+      "width_80": 0.6565107138328904,
+      "coverage_90": 0.89921151012048,
+      "width_90": 0.9646856158484095
+    },
+    "n_train": 2461584,
+    "seconds": 6.5,
+    "ape_file": "ape_d5a8689970.npy"
+  },
+  "9b46739aa8": {
+    "label": "No outlier rule",
+    "overrides": {
+      "cleaning.outlier_rule": "none"
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.09566901424196472,
+      "within_10": 0.5167897554598969,
+      "within_20": 0.789372455309193,
+      "mape": 0.14510001905221714,
+      "median_log_error": -0.005855817278170183,
+      "coverage_80": 0.7900135716843043,
+      "width_80": 0.3871220475058368,
+      "coverage_90": 0.8954480737367093,
+      "width_90": 0.5513388395517949
+    },
+    "n_train": 2489391,
+    "seconds": 574.9,
+    "ape_file": "ape_9b46739aa8.npy"
+  },
+  "8a78e35c09": {
+    "label": "Hard limits only",
+    "overrides": {
+      "cleaning.outlier_rule": "hard"
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.09551430850321078,
+      "within_10": 0.517439198021698,
+      "within_20": 0.7900052454976145,
+      "mape": 0.14480131827371043,
+      "median_log_error": -0.006028437436307666,
+      "coverage_80": 0.7889145150412562,
+      "width_80": 0.3852844111167217,
+      "coverage_90": 0.8942074719199354,
+      "width_90": 0.5501289857621744
+    },
+    "n_train": 2489183,
+    "seconds": 619.1,
+    "ape_file": "ape_8a78e35c09.npy"
+  },
+  "c66357b670": {
+    "label": "Index off",
+    "overrides": {
+      "index.use": false
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.10567986720688036,
+      "within_10": 0.4798381389307511,
+      "within_20": 0.7495899353055294,
+      "mape": 0.16083440731864965,
+      "median_log_error": 0.035453456297310795,
+      "coverage_80": 0.7635612765709433,
+      "width_80": 0.389454387038532,
+      "coverage_90": 0.8772720081929677,
+      "width_90": 0.5593216922240127
+    },
+    "n_train": 2461584,
+    "seconds": 642.9,
+    "ape_file": "ape_c66357b670.npy"
+  },
+  "261e0a2aa4": {
+    "label": "Rung A: trees on log price",
+    "overrides": {
+      "index.use": false,
+      "features.repeat_sale": false
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.13112734710559307,
+      "within_10": 0.3976586763028401,
+      "within_20": 0.6760114235281384,
+      "mape": 0.19294157689284078,
+      "median_log_error": -0.001709159952924528,
+      "coverage_80": 0.796799413836457,
+      "width_80": 0.47243267568335295,
+      "coverage_90": 0.8973547704886639,
+      "width_90": 0.682924504065082
+    },
+    "n_train": 2461584,
+    "seconds": 142.4,
+    "ape_file": "ape_261e0a2aa4.npy"
+  },
+  "4e6507684e": {
+    "label": "History from 2010 only",
+    "overrides": {
+      "data_window.start": "2010-01-01"
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.10274034078744636,
+      "within_10": 0.48953814642431914,
+      "within_20": 0.7615296870186423,
+      "mape": 0.15658635117795974,
+      "median_log_error": -0.005446765535549925,
+      "coverage_80": 0.7911709116341806,
+      "width_80": 0.42877338065604276,
+      "coverage_90": 0.8965054994463086,
+      "width_90": 0.6211968490751656
+    },
+    "n_train": 2440980,
+    "seconds": 386.8,
+    "ape_file": "ape_4e6507684e.npy"
+  },
+  "c36301c9c6": {
+    "label": "Category A + B",
+    "overrides": {
+      "cleaning.categories": [
+        "A",
+        "B"
+      ]
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.09624254093794501,
+      "within_10": 0.5143751613198672,
+      "within_20": 0.7892142577620875,
+      "mape": 0.1439296058272564,
+      "median_log_error": -0.01193203915252059,
+      "coverage_80": 0.7923282515840571,
+      "width_80": 0.40272647610277146,
+      "coverage_90": 0.8966720231801037,
+      "width_90": 0.5726344748564157
+    },
+    "n_train": 2684811,
+    "seconds": 813.7,
+    "ape_file": "ape_c36301c9c6.npy"
+  },
+  "2550ca8add": {
+    "label": "Train on 70 km ring, history from 2010",
+    "overrides": {
+      "data_window.start": "2010-01-01",
+      "catchment.train_ring_km": 70
+    },
+    "metrics": {
+      "n": 120103,
+      "mdape": 0.10263083926179338,
+      "within_10": 0.49017926279943047,
+      "within_20": 0.7613048799780189,
+      "mape": 0.15673115728336637,
+      "median_log_error": -0.00479607536858612,
+      "coverage_80": 0.7899636145641658,
+      "width_80": 0.4291754402835234,
+      "coverage_90": 0.8954647261100889,
+      "width_90": 0.6249358442864182
+    },
+    "n_train": 3104257,
+    "seconds": 445.7,
+    "ape_file": "ape_2550ca8add.npy"
+  }
+}
