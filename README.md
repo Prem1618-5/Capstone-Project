@@ -172,7 +172,7 @@ Full reports: [`reports/evaluation.md`](reports/evaluation.md), [`reports/ablati
 ```
 configs/            base.yaml (real data, every decision), synthetic.yaml (offline demo)
 src/fairvalue/
-  data/             sources (readers + download), geo, cleaning, epc_match, features, synthetic
+  data/             sources (readers + download), geo, postcodes, cleaning, contracts (runtime checks), epc_match, features, synthetic
   models/           price_index (rung B), estimators (baselines, LightGBM), conformal (rung D), fairvalue_model
   evaluation/       metrics, harness (segment tables), ablation (study + report)
   invest/           rent, scorecard, optimizer (ILP portfolio)

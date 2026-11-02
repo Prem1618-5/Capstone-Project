@@ -10,7 +10,8 @@ __pycache__/
 
 # Data: raw downloads, interim caches and synthetic runs are rebuilt by scripts
 # (licences forbid republishing some sources, and they are ~2.5 GB).
-data/
+# Anchored to the repository root so the source package src/fairvalue/data/ stays tracked.
+/data/
 
 # Ablation per-sale error arrays are large and rebuilt by `make ablate`
 reports/ape_*.npy
