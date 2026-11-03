@@ -199,15 +199,19 @@ def run_matching_experiment(sales: pd.DataFrame, n: int = 20_000, seed: int = 0,
     addr = addr.sample(min(n, len(addr)), random_state=seed)[["address_key", "postcode", "saon", "paon", "street", "property_type"]]
     s = addr.assign(norm=sales_address(addr)).reset_index(drop=True)
 
-    epc_rows, truth = [], {}
+    epc_rows, decoys, truth = [], [], {}
     for i, r in enumerate(s.itertuples()):
         epc_rows.append((i, r.postcode, _normalise_one(simulate_epc_address(r.saon, r.paon, r.street, rng))))
         truth[r.address_key] = i
         m = re.search(r"\bFLAT (\d+)\b", str(r.saon).upper()) if isinstance(r.saon, str) else None
         if m:  # the next flat along: similar as a string, different home, never in the sample
             decoy = re.sub(r"\bFLAT \d+\b", f"FLAT {int(m.group(1)) + 1}", str(r.saon).upper())
-            epc_rows.append((len(s) + i, r.postcode, _normalise_one(f"{decoy}, {r.paon} {r.street}")))
+            decoys.append((len(s) + i, r.postcode, _normalise_one(f"{decoy}, {r.paon} {r.street}")))
     e = pd.DataFrame(epc_rows, columns=["epc_addr_id", "postcode", "norm"]).drop_duplicates(["postcode", "norm"])
+    # A decoy that reads exactly like a genuine golden address would just be that address: skip it.
+    genuine = set(zip(e["postcode"], e["norm"], strict=True))
+    decoys = [d for d in decoys if (d[1], d[2]) not in genuine]
+    e = pd.concat([e, pd.DataFrame(decoys, columns=e.columns).drop_duplicates(["postcode", "norm"])], ignore_index=True)
     is_flat = s.set_index("address_key")["property_type"].astype(str).eq("F")
 
     rows = []
