@@ -29,7 +29,7 @@ def _deep_merge(base: dict, override: dict) -> dict:
 
 
 def _load_yaml(path: Path) -> dict:
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         data = yaml.safe_load(fh) or {}
     parent = data.pop("extends", None)
     if parent:

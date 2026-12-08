@@ -1290,7 +1290,7 @@ def page_about(svc) -> None:
         render_kpi_card(c[4], "90% Coverage", pct(metrics.get("coverage_90"), 0), "Target: 90%", PALETTE["emerald"])
         st.caption(
             f"Data to {meta.get('data_end', '–')}; market level {meta.get('serving_month', '–')}; "
-            f"trained on {meta.get('n_train', 0):,} sales."
+            f"trained on {(meta.get('n_train') or meta.get('n_train_production', 0)):,} sales."
         )
 
     st.subheader("Known limitations")

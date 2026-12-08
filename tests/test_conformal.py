@@ -73,3 +73,29 @@ def test_round_trip():
     test, _ = _frame(100, rng, {"D": 0.1, "F": 0.2})
     for lv in (0.8, 0.9):
         assert np.allclose(back.half_width(test, lv), cal.half_width(test, lv))
+
+
+def test_normalized_conformal_adapts_and_round_trips():
+    rng = np.random.default_rng(4)
+    n_cal, n_test = 3000, 6000
+    def make_df(n):
+        d = rng.uniform(0, 40, n)
+        pt = rng.choice(["D", "S", "T", "F"], n)
+        sd = np.where(d < 10, 0.25, 0.08)
+        return pd.DataFrame({
+            "property_type": pt, "has_prev": rng.integers(0, 2, n),
+            "dist_km": d, "log_index_row": np.full(n, 13.0),
+            "target": rng.normal(0, sd),
+        })
+    cal_df, test_df = make_df(n_cal), make_df(n_test)
+    cal = ConformalCalibrator([0.8, 0.9], method="normalized", group_by=["property_type", "has_prev"]).fit(
+        cal_df, np.zeros(n_cal)
+    )
+    hw_inner = cal.half_width(test_df[test_df["dist_km"] < 10], 0.8, yhat=np.zeros((test_df["dist_km"] < 10).sum()))
+    hw_outer = cal.half_width(test_df[test_df["dist_km"] >= 10], 0.8, yhat=np.zeros((test_df["dist_km"] >= 10).sum()))
+    assert hw_inner.mean() > 1.5 * hw_outer.mean()
+    hw_all = cal.half_width(test_df, 0.8, yhat=np.zeros(n_test))
+    cov = np.mean(np.abs(test_df["target"].to_numpy()) <= hw_all)
+    assert abs(cov - 0.8) < 0.03
+    back = ConformalCalibrator.from_dict(cal.to_dict())
+    assert np.allclose(back.half_width(test_df, 0.8, yhat=np.zeros(n_test)), hw_all)

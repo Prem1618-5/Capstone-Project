@@ -52,7 +52,9 @@ def test_features_are_past_only(cfg, ring, cleaned, lag):
     b = mf_b.set_index("transaction_id").reindex(a.index)
     safe = (a["month"] <= CUT + lag).to_numpy()
     cols = ["postcode_level", "postcode_n", "sector_level", "sector_n", "district_level", "district_n",
-            "log_index", "prev_value", "years_since_prev", "has_prev", "n_prev_sales"]
+            "postcode_type_level", "postcode_type_n", "sector_type_level", "sector_type_n",
+            "sector_momentum", "log_index", "prev_value", "years_since_prev", "has_prev",
+            "n_prev_sales", "index_change_since_prev"]
     cols += [c for c in ("street_level", "street_n") if c in a.columns]
     # atol 1e-9: the vectorised cumulative sum runs across all keys, so corrupted rows of
     # *other* keys can change the last float bits (~1e-14) without carrying information.

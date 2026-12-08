@@ -82,16 +82,24 @@ def build_area_index(cfg: Config, sales: pd.DataFrame, extra_months: int = 1) ->
     cell_m = monthly.groupby(["lad", "t", "m"])["y"].median()
     lad_m = monthly.groupby(["lad", "m"])["y"].median()
 
+    # Pre-group indices by LAD once so each iteration only touches its own rows instead of scanning 6M+ rows.
+    lad_order = np.argsort(lad, kind="mergesort")
+    lad_sorted = lad[lad_order]
+    m_sorted, y_sorted, t_sorted = mids[lad_order], logp[lad_order], ptype[lad_order]
+    uniq_lads, starts, counts = np.unique(lad_sorted, return_index=True, return_counts=True)
+    lad_slices = {a: slice(int(s), int(s + c)) for a, s, c in zip(uniq_lads, starts, counts, strict=True)}
+
     out = []
-    for area in list(np.unique(lad)) + [ALL]:
-        sel = np.ones(len(lad), bool) if area == ALL else (lad == area)
-        a_m, a_y, a_t = mids[sel], logp[sel], ptype[sel]
-        la_med, la_n = _trailing_medians(a_m, a_y, targets, lo_short, hi_short)
-        la_med = pd.Series(la_med).ffill().to_numpy()  # an empty window reuses last known level
+    for area in list(uniq_lads) + [ALL]:
         if area == ALL:
+            a_m, a_y, a_t = mids, logp, ptype
             lad_series = monthly.groupby("m")["y"].median()
         else:
+            sl = lad_slices[area]
+            a_m, a_y, a_t = m_sorted[sl], y_sorted[sl], t_sorted[sl]
             lad_series = lad_m.loc[area]
+        la_med, la_n = _trailing_medians(a_m, a_y, targets, lo_short, hi_short)
+        la_med = pd.Series(la_med).ffill().to_numpy()  # an empty window reuses last known level
         for t in types:
             ts = a_t == t
             cell_med, n = _trailing_medians(a_m[ts], a_y[ts], targets, lo_short, hi_short)

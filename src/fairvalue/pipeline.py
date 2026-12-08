@@ -70,7 +70,7 @@ def _save_prepared(prep: Prepared) -> None:
     prep.geo.to_parquet(d / "geo.parquet", index=False)
     prep.prov.save(d / "provenance.json")
     meta = {"feature_columns": prep.mf.attrs["feature_columns"], "epc_report": prep.epc_report}
-    (d / "prepared.json").write_text(json.dumps(meta, default=str))  # written last = cache complete
+    (d / "prepared.json").write_text(json.dumps(meta, default=str), encoding="utf-8")  # written last = cache complete
 
 
 def _load_prepared(cfg: Config) -> Prepared | None:
@@ -79,7 +79,7 @@ def _load_prepared(cfg: Config) -> Prepared | None:
     d = _prep_cache_dir(cfg)
     if not (d / "prepared.json").exists():
         return None
-    meta = json.loads((d / "prepared.json").read_text())
+    meta = json.loads((d / "prepared.json").read_text(encoding="utf-8"))
     mf = pd.read_parquet(d / "mf.parquet")
     mf.attrs["feature_columns"] = meta["feature_columns"]
     log.info("Loaded prepared data from cache %s (%d rows)", d.name, len(mf))
@@ -173,7 +173,10 @@ def serving_month(cfg: Config) -> pd.Period:
 
 def latest_area_levels(prep: Prepared, month: pd.Period) -> pd.DataFrame:
     mf, cfg = prep.mf, prep.cfg
-    hist = mf[mf["in_history"]]
+    hist = mf[mf["in_history"]].copy()
+    pt = hist["property_type"].astype("string")
+    hist["postcode_type"] = (hist["postcode"].astype("string") + "|" + pt).astype(str)
+    hist["sector_type"] = (hist["sector"].astype("string") + "|" + pt).astype(str)
     value = np.log(hist["price"].to_numpy(float)) - hist["log_index_row"].to_numpy(float)
     hm = month_id(hist["month"])
     q_id = int(month_id(pd.Series([month]))[0])
@@ -183,8 +186,13 @@ def latest_area_levels(prep: Prepared, month: pd.Period) -> pd.DataFrame:
         keys = hist[level].astype(str).unique()
         s, n = trailing_group_sum(hist[level].astype(str).to_numpy(), hm, value, keys,
                                   np.full(len(keys), q_id), int(cfg["features"][window_key]), lag)
-        part = pd.DataFrame({"level": level, "key": keys, "value": s / (n + k), "n": n})
+        part = pd.DataFrame({"level": level, "key": keys, "value": (s / (n + k)).astype("float32"), "n": n.astype("int32")})
         rows.append(part[part["n"] > 0])
+    sec_keys = hist["sector"].astype(str).unique()
+    s12, n12 = trailing_group_sum(hist["sector"].astype(str).to_numpy(), hm, value, sec_keys,
+                                  np.full(len(sec_keys), q_id), 12, lag)
+    p12 = pd.DataFrame({"level": "sector_12m", "key": sec_keys, "value": (s12 / (n12 + 5.0)).astype("float32"), "n": n12.astype("int32")})
+    rows.append(p12[p12["n"] > 0])
     return pd.concat(rows, ignore_index=True)
 
 
@@ -267,7 +275,7 @@ def export_artifacts(prep: Prepared, model: FairValueModel, mf_p: pd.DataFrame, 
         "segments": {k: v.to_dict(orient="records") for k, v in main.segments.items() if k != "borough"},
         "rent_meta": rent_meta, "attribution": ATTRIBUTION, "disclaimer": DISCLAIMER,
     }
-    (out / "meta.json").write_text(json.dumps(_json_safe(meta), indent=2, default=str, allow_nan=False))
+    (out / "meta.json").write_text(json.dumps(_json_safe(meta), indent=2, default=str, allow_nan=False), encoding="utf-8")
     log.info("Artifacts written to %s", out)
     return meta
 
@@ -297,13 +305,13 @@ def write_reports(prep: Prepared, model: FairValueModel, results: list[EvalResul
     s = cfg["split"]
     ctx = {"test_start": s["test_start"], "test_end": s["test_end"], "calib_start": s["calib_start"],
            "radius_km": cfg["catchment"]["radius_km"], "centre": cfg["catchment"]["name"]}
-    (rep / "evaluation.md").write_text(evaluation_report(results, results[-1], imp, ctx))
+    (rep / "evaluation.md").write_text(evaluation_report(results, results[-1], imp, ctx), encoding="utf-8")
     payload = {r.name: {"metrics": r.metrics, "calib_metrics": r.calib_metrics,
                         "segments": {k: v.to_dict(orient="records") for k, v in r.segments.items()}}
                for r in results}
-    (rep / "evaluation.json").write_text(json.dumps(payload, indent=2, default=str))
+    (rep / "evaluation.json").write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
     if prep.epc_report:
-        (rep / "epc_match.json").write_text(json.dumps(prep.epc_report, indent=2, default=str))
+        (rep / "epc_match.json").write_text(json.dumps(prep.epc_report, indent=2, default=str), encoding="utf-8")
     # Coverage diagnostic: monthly coverage across the test period (drift check)
     test = prep.mf[prep.mf["split"] == "test"]
     pred = results[-1].predictions
@@ -342,7 +350,7 @@ def stress_test(cfg: Config) -> dict:
         del prep
     rep = cfg.path("reports")
     rep.mkdir(parents=True, exist_ok=True)
-    (rep / "stress_test.json").write_text(json.dumps(_json_safe(rows), indent=2, default=str))
+    (rep / "stress_test.json").write_text(json.dumps(_json_safe(rows), indent=2, default=str), encoding="utf-8")
     lines = ["# Stress test: does the fair band hold through a rate shock?", "",
              "Both runs use the ablation settings (faster training); only the split dates differ.", "",
              "| Split | Test sales | MdAPE | Within ±10% | 80% coverage | 90% coverage | 80% width |",
@@ -357,7 +365,7 @@ def stress_test(cfg: Config) -> dict:
     for mm in months:
         cells = [fmt_pct(r["coverage_90_by_month"].get(mm, float("nan"))) for r in rows.values()]
         lines.append(f"| {mm} | " + " | ".join(cells) + " |")
-    (rep / "stress_test.md").write_text("\n".join(lines) + "\n")
+    (rep / "stress_test.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return rows
 
 
@@ -366,7 +374,8 @@ def export_benchmark(prep: Prepared) -> None:
     no postcode units) with the features, target and split labels. Written to data/processed/."""
     out = prep.cfg.path("processed")
     out.mkdir(parents=True, exist_ok=True)
-    drop = {"transaction_id", "postcode", "street", "postcode_level", "postcode_n", "street_level", "street_n"}
+    drop = {"transaction_id", "postcode", "street", "postcode_level", "postcode_n", "street_level", "street_n",
+            "postcode_type", "postcode_type_level", "postcode_type_n"}
     cols = [c for c in prep.mf.columns if c not in drop]
     bench = prep.mf.loc[prep.mf["split"] != "none", cols].copy()
     bench["month"] = bench["month"].astype(str)
@@ -376,7 +385,7 @@ def export_benchmark(prep: Prepared) -> None:
 
 def load_eval_results(cfg: Config) -> list[EvalResult]:
     """Rebuild evaluation results from reports/evaluation.json (written by `run`)."""
-    payload = json.loads((cfg.path("reports") / "evaluation.json").read_text())
+    payload = json.loads((cfg.path("reports") / "evaluation.json").read_text(encoding="utf-8"))
     return [EvalResult(name=name, metrics=r["metrics"], calib_metrics=r.get("calib_metrics"),
                        segments={k: pd.DataFrame(v) for k, v in r.get("segments", {}).items()})
             for name, r in payload.items()]

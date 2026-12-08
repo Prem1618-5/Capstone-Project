@@ -101,7 +101,7 @@ def ablation_reference(cfg: Config) -> Config:
 
 def data_key(cfg: Config) -> str:
     f = {k: v for k, v in cfg["features"].items() if k not in ("neighbourhood", "repeat_sale")}
-    return cfg.fingerprint(*DATA_SECTIONS) + Config({"f": f, "c": cfg["split"]["calib_start"]}).fingerprint()
+    return cfg.fingerprint(*DATA_SECTIONS) + Config({"f": f, "c": cfg["split"]["calib_start"], "v": 3}).fingerprint()
 
 
 class AblationRunner:
@@ -115,7 +115,7 @@ class AblationRunner:
         self.out_dir = cfg.path("reports")
         self.out_dir.mkdir(parents=True, exist_ok=True)
         self.results_path = self.out_dir / "ablation_results.json"
-        self.results: dict = json.loads(self.results_path.read_text()) if self.results_path.exists() else {}
+        self.results: dict = json.loads(self.results_path.read_text(encoding="utf-8")) if self.results_path.exists() else {}
 
     def _prepared(self, cfg: Config):
         key = data_key(cfg)
@@ -151,7 +151,7 @@ class AblationRunner:
                "n_train": int((mf["split"] == "train").sum()), "seconds": round(time.time() - t, 1),
                "ape_file": ape_file.name}
         self.results[fp] = rec
-        self.results_path.write_text(json.dumps(self.results, indent=2, default=str))
+        self.results_path.write_text(json.dumps(self.results, indent=2, default=str), encoding="utf-8")
         log.info("%s: MdAPE %.4f (%.0fs)", variant.label, res.metrics["mdape"], rec["seconds"])
         return rec
 
@@ -191,9 +191,9 @@ class AblationRunner:
                 entry["variants"].append({**rec, "label": v.label, "delta_mdape": rec["metrics"]["mdape"] - ref["metrics"]["mdape"],
                                           "delta_ci": [lo, hi]})
             summary["ablations"].append(entry)
-            (self.out_dir / "ablation_summary.json").write_text(json.dumps(summary, indent=2, default=str))
-        (self.out_dir / "ablation_summary.json").write_text(json.dumps(summary, indent=2, default=str))
-        (self.out_dir / "ablation_report.md").write_text(ablation_markdown(summary, self.base))
+            (self.out_dir / "ablation_summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
+        (self.out_dir / "ablation_summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
+        (self.out_dir / "ablation_report.md").write_text(ablation_markdown(summary, self.base), encoding="utf-8")
         _plot_effects(summary, self.out_dir / "ablation_effects.png")
         return summary
 

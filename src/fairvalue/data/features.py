@@ -22,13 +22,15 @@ PROPERTY_TYPES = ["D", "S", "T", "F"]  # detached, semi-detached, terraced, flat
 IMD_FEATURES = ["imd_score", "imd_income", "imd_employment", "imd_education", "imd_health", "imd_crime",
                 "imd_barriers", "imd_living_env"]
 EPC_FEATURES = ["floor_area", "energy_rating_num", "habitable_rooms", "age_band_year", "epc_matched"]
-PREV_FEATURES = ["prev_value", "years_since_prev", "has_prev", "n_prev_sales"]
-STATIC_FEATURES = ["property_type", "is_leasehold", "is_new_build", "x_km", "y_km", "dist_km", "bearing",
-                   "rot30_a", "rot30_b", "rot60_a", "rot60_b", "month_index", "calendar_month"]
+PREV_FEATURES = ["prev_value", "years_since_prev", "has_prev", "n_prev_sales", "index_change_since_prev"]
+STATIC_FEATURES = ["property_type", "is_leasehold", "is_new_build", "has_saon", "paon_is_named",
+                   "x_km", "y_km", "dist_km", "bearing", "rot30_a", "rot30_b", "rot60_a", "rot60_b",
+                   "month_index", "calendar_month"]
 
 # (column holding the group key, config key of its window in months, shrinkage strength K)
 LEVELS = [("postcode", "postcode_window", 3.0), ("street", "postcode_window", 3.0),
-          ("sector", "sector_window", 5.0), ("district", "district_window", 10.0)]
+          ("sector", "sector_window", 5.0), ("district", "district_window", 10.0),
+          ("postcode_type", "postcode_window", 3.0), ("sector_type", "sector_window", 5.0)]
 
 MONTH_ORIGIN = pd.Period("2010-01", freq="M")  # month_index = months since this month
 SPLITS = ["train", "inner_valid", "calib", "test", "none"]
@@ -44,6 +46,7 @@ def feature_columns(cfg: Config, epc_available: bool) -> list[str]:
     cols = list(STATIC_FEATURES)
     for level, _, _ in LEVELS:
         cols += [f"{level}_level", f"{level}_n"]
+    cols.append("sector_momentum")
     if cfg["index"]["use"]:
         cols.append("log_index")
     if cfg["features"]["neighbourhood"]:
@@ -68,16 +71,25 @@ def static_features(df: pd.DataFrame, cfg: Config) -> pd.DataFrame:
     out["property_type"] = pd.Categorical(df["property_type"].astype(str), categories=PROPERTY_TYPES)
     out["is_leasehold"] = (df["tenure"].astype(str) == "L").astype("int8")
     out["is_new_build"] = (df["new_build"].astype(str) == "Y").astype("int8")
-    out["x_km"], out["y_km"] = x, y
-    out["dist_km"] = np.hypot(x, y)
-    out["bearing"] = np.degrees(np.arctan2(x, y)) % 360.0  # compass bearing from the centre, north = 0
+    if "saon" in df.columns:
+        out["has_saon"] = (df["saon"].notna() & (df["saon"].astype("string").str.strip() != "")).astype("int8")
+    else:
+        out["has_saon"] = (df["property_type"].astype(str) == "F").astype("int8")
+    if "paon" in df.columns:
+        pstr = df["paon"].astype("string").fillna("").str.strip()
+        out["paon_is_named"] = (pstr.str.contains(r"[A-Za-z]", regex=True) & ~pstr.str.match(r"^\d+[A-Za-z]?$")).astype("int8")
+    else:
+        out["paon_is_named"] = np.zeros(len(df), dtype="int8")
+    out["x_km"], out["y_km"] = x.astype("float32"), y.astype("float32")
+    out["dist_km"] = np.hypot(x, y).astype("float32")
+    out["bearing"] = (np.degrees(np.arctan2(x, y)) % 360.0).astype("float32")  # compass bearing from centre, north = 0
     for deg in (30, 60):  # rotated axes help trees split diagonal areas (a ridge, a river)
         t = np.radians(deg)
-        out[f"rot{deg}_a"] = x * np.cos(t) - y * np.sin(t)
-        out[f"rot{deg}_b"] = x * np.sin(t) + y * np.cos(t)
+        out[f"rot{deg}_a"] = (x * np.cos(t) - y * np.sin(t)).astype("float32")
+        out[f"rot{deg}_b"] = (x * np.sin(t) + y * np.cos(t)).astype("float32")
     months = pd.PeriodIndex(df["month"], freq="M")
-    out["month_index"] = month_id(months) - int(month_id(pd.Series([MONTH_ORIGIN]))[0])
-    out["calendar_month"] = months.month.to_numpy()
+    out["month_index"] = (month_id(months) - int(month_id(pd.Series([MONTH_ORIGIN]))[0])).astype("int32")
+    out["calendar_month"] = months.month.to_numpy().astype("int32")
     return out
 
 
@@ -122,7 +134,7 @@ def trailing_group_sum(keys: np.ndarray, months: np.ndarray, values: np.ndarray,
 
 
 def _level_features(mf: pd.DataFrame, value: np.ndarray, hist_mask: np.ndarray, cfg: Config) -> dict[str, np.ndarray]:
-    """postcode / street / sector / district past-only premium levels and sale counts for every row."""
+    """Past-only shrunk premium levels, sale counts, and 12m sector momentum for every row."""
     lag = int(cfg["features"]["as_of_lag_months"])
     mids = month_id(mf["month"])
     out = {}
@@ -130,8 +142,13 @@ def _level_features(mf: pd.DataFrame, value: np.ndarray, hist_mask: np.ndarray, 
         key = mf[level].astype(object).where(mf[level].notna(), None).to_numpy()  # None = no key, level stays 0
         use = hist_mask & pd.notna(key)
         s, n = trailing_group_sum(key[use], mids[use], value[use], key, mids, int(cfg["features"][window_key]), lag)
-        out[f"{level}_level"] = s / (n + k)
-        out[f"{level}_n"] = n
+        out[f"{level}_level"] = (s / (n + k)).astype("float32")
+        out[f"{level}_n"] = n.astype("int32")
+    sec_key = mf["sector"].astype(object).where(mf["sector"].notna(), None).to_numpy()
+    sec_use = hist_mask & pd.notna(sec_key)
+    s12, n12 = trailing_group_sum(sec_key[sec_use], mids[sec_use], value[sec_use], sec_key, mids, 12, lag)
+    sec12 = (s12 / (n12 + 5.0)).astype("float32")
+    out["sector_momentum"] = (sec12 - out["sector_level"]).astype("float32")
     return out
 
 
@@ -145,11 +162,13 @@ def _previous_sale_features(mf: pd.DataFrame, value: np.ndarray, hist_mask: np.n
     mids = month_id(mf["month"])
     dates = mf["date"].to_numpy("datetime64[ns]")
     key = mf["address_key"].to_numpy()
+    log_idx = mf["log_index_row"].to_numpy(float)
     cand = hist_mask & np.isfinite(value)
     n = len(mf)
     if not cand.any():
-        return {"prev_value": np.full(n, np.nan), "years_since_prev": np.full(n, np.nan),
-                "has_prev": np.zeros(n, "int8"), "n_prev_sales": np.zeros(n, "int64")}
+        return {"prev_value": np.full(n, np.nan, dtype="float32"), "years_since_prev": np.full(n, np.nan, dtype="float32"),
+                "has_prev": np.zeros(n, "int8"), "n_prev_sales": np.zeros(n, "int32"),
+                "index_change_since_prev": np.full(n, np.nan, dtype="float32")}
 
     uniq = pd.Index(key[cand]).unique()
     hc = uniq.get_indexer(key[cand]).astype(np.int64)
@@ -159,7 +178,7 @@ def _previous_sale_features(mf: pd.DataFrame, value: np.ndarray, hist_mask: np.n
     h_m = mids[cand] - mmin + 1  # 1..big-3, so month 0 is "before everything"
     order = np.lexsort((dates[cand], h_m, hc))
     comp = hc[order] * big + h_m[order]
-    s_val, s_date = value[cand][order], dates[cand][order]
+    s_val, s_date, s_idx = value[cand][order], dates[cand][order], log_idx[cand][order]
 
     bound = np.clip(mids - lag - 1 - mmin + 1, 0, big - 1)
     start = np.searchsorted(comp, qc * big, side="left")
@@ -168,10 +187,11 @@ def _previous_sale_features(mf: pd.DataFrame, value: np.ndarray, hist_mask: np.n
     last = np.clip(end - 1, 0, len(comp) - 1)
     days = (dates - s_date[last]) / np.timedelta64(1, "D")
     return {
-        "prev_value": np.where(seen, s_val[last], np.nan),
-        "years_since_prev": np.where(seen, days / 365.25, np.nan),
+        "prev_value": np.where(seen, s_val[last], np.nan).astype("float32"),
+        "years_since_prev": np.where(seen, days / 365.25, np.nan).astype("float32"),
         "has_prev": seen.astype("int8"),
-        "n_prev_sales": np.where(seen, end - start, 0),
+        "n_prev_sales": np.where(seen, end - start, 0).astype("int32"),
+        "index_change_since_prev": np.where(seen, log_idx - s_idx[last], np.nan).astype("float32"),
     }
 
 
@@ -225,31 +245,35 @@ def build_model_features(cfg: Config, clean: pd.DataFrame, geo: pd.DataFrame,
     # Street key "STREET|DISTRICT". A sale with no street name falls into the district's "|DISTRICT" group, so the
     # key is never null (the export step takes the most common street key per postcode).
     mf["street"] = (mf["street"].astype("string").fillna("") + "|" + mf["district"].astype("string")).astype(str)
+    pt = mf["property_type"].astype("string")
+    mf["postcode_type"] = (mf["postcode"].astype("string") + "|" + pt).astype(str)
+    mf["sector_type"] = (mf["sector"].astype("string") + "|" + pt).astype(str)
     st = static_features(mf, cfg)
     for col in st.columns:
         mf[col] = st[col]
 
     log_index_row = lookup_log_index(idx, mf) if cfg["index"]["use"] else np.zeros(len(mf))
     mf["log_index_row"] = log_index_row
-    mf["log_index"] = log_index_row
+    mf["log_index"] = log_index_row.astype("float32")
 
     # Premium of each sale over its local index: the quantity the area and repeat-sale features average.
     value = np.log(mf["price"].to_numpy(float)) - log_index_row
     for name, arr in _level_features(mf, value, hist_mask, cfg).items():
         mf[name] = arr
+    mf = mf.drop(columns=["postcode_type", "sector_type"])
     for name, arr in _previous_sale_features(mf, value, hist_mask, cfg).items():
         mf[name] = arr
 
     imd = geo.set_index("postcode")[IMD_FEATURES].reindex(mf["postcode"])
     for col in IMD_FEATURES:
-        mf[col] = imd[col].to_numpy()
+        mf[col] = imd[col].to_numpy().astype("float32")
 
     use = epc_feats is not None and use_epc(cfg)
     if use:
         e = epc_feats[["transaction_id", *EPC_FEATURES]].drop_duplicates("transaction_id").set_index("transaction_id")
         e = e.reindex(mf["transaction_id"])
         for col in EPC_FEATURES:
-            mf[col] = e[col].to_numpy()
+            mf[col] = e[col].to_numpy().astype("float32") if col != "epc_matched" else e[col].to_numpy()
         mf["epc_matched"] = mf["epc_matched"].fillna(0).astype("int8")
 
     mf["target"] = value

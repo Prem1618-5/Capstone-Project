@@ -114,7 +114,8 @@ class LGBMModel:
         p = dict(self.cfg["model"]["lgbm"])
         p.pop("num_boost_round", None)
         p.pop("early_stopping_rounds", None)
-        p.update(objective="regression", metric="l1", verbosity=-1, seed=self.cfg["seed"],
+        p.setdefault("objective", "regression")
+        p.update(metric="l1", verbosity=-1, seed=self.cfg["seed"],
                  num_threads=0, deterministic=False)
         return p
 

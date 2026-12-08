@@ -1,0 +1,250 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/jetbrains-mono";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader Variable", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.85);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Architectural Portland-stone & Thames-pine Everyday Guide tokens */
+  --background: #f6f7f5;
+  --foreground: #161b1a;
+  --surface: #ffffff;
+  --surface-muted: #edf0ec;
+  --card: #ffffff;
+  --card-foreground: #161b1a;
+  --popover: #ffffff;
+  --popover-foreground: #161b1a;
+  --primary: #0e5a4a;
+  --primary-foreground: #f8fbf9;
+  --secondary: #e8ede9;
+  --secondary-foreground: #1a2421;
+  --muted: #eef1ee;
+  --muted-foreground: #4c5753;
+  --text-secondary: #4c5753;
+  --text-muted: #5c6863;
+  --accent: #e5efeb;
+  --accent-foreground: #0e5a4a;
+  --destructive: #a53b24;
+  --destructive-foreground: #ffffff;
+  --error: #fbeae7;
+  --error-foreground: #9f2d18;
+  --danger: #a53b24;
+  --border: #d5dcd7;
+  --input: #85918b;
+  --ring: #0e5a4a;
+  --info: #e8f0fe;
+  --info-foreground: #1e40af;
+  --success: #e3f3eb;
+  --success-foreground: #0f5132;
+  --warning: #fef3e2;
+  --warning-foreground: #8a4b08;
+  --telemetry-accent: #0e5a4a;
+  --telemetry-positive: #15803d;
+  --telemetry-negative: #a53b24;
+
+  --radius: 0.625rem;
+  --radius-control: 0.5rem;
+  --control-height-sm: 2rem;
+  --control-height-md: 2.5rem;
+  --control-height-lg: 2.875rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --text-sm: 0.875rem;
+  --leading-body: 1.45;
+  --duration-instant: 90ms;
+  --duration-fast: 140ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --shadow-resting: 0 1px 2px rgba(22, 27, 26, 0.06);
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
+.dark {
+  color-scheme: dark;
+  /* Technical Harbor-slate ML Workbench tokens */
+  --background: #0d1218;
+  --foreground: #ebf0f5;
+  --surface: #131b24;
+  --surface-muted: #1b2532;
+  --card: #131b24;
+  --card-foreground: #ebf0f5;
+  --popover: #16202b;
+  --popover-foreground: #ebf0f5;
+  --primary: #38bdf8;
+  --primary-foreground: #08121c;
+  --secondary: #1b2532;
+  --secondary-foreground: #dbe5f0;
+  --muted: #17202b;
+  --muted-foreground: #93a3b8;
+  --text-secondary: #9fb0c4;
+  --text-muted: #8c9eb4;
+  --accent: #1c2a3a;
+  --accent-foreground: #7dd3fc;
+  --destructive: #be123c;
+  --destructive-foreground: #fff1f2;
+  --error: #3b1720;
+  --error-foreground: #fda4af;
+  --danger: #fb7185;
+  --border: #273548;
+  --input: #556b86;
+  --ring: #38bdf8;
+  --info: #162a42;
+  --info-foreground: #93c5fd;
+  --success: #10322b;
+  --success-foreground: #5eead4;
+  --warning: #362811;
+  --warning-foreground: #fcd34d;
+  --telemetry-accent: #38bdf8;
+  --telemetry-positive: #2dd4bf;
+  --telemetry-negative: #fb7185;
+  --shadow-resting: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    min-block-size: 100dvh;
+    margin: 0;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 0.9375rem);
+  }
+
+  :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Form validation after interaction (Modern Web Guidance) */
+input:user-invalid,
+select:user-invalid {
+  border-color: var(--danger);
+}
+
+/* Leaflet theme harmonization */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--surface-muted);
+  border-radius: var(--radius);
+  z-index: 1;
+}
+
+.dark .leaflet-tile-pane {
+  filter: brightness(0.86) contrast(1.06) saturate(0.85);
+}
+
+@media (forced-colors: active) {
+  [aria-selected="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

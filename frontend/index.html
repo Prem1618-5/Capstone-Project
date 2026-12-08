@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('fairvalue.theme');
+        var savedMode = localStorage.getItem('fairvalue.mode') || 'user';
+        var resolved =
+          savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : savedMode === 'ml'
+              ? 'dark'
+              : 'light';
+        document.querySelector('meta[name="color-scheme"]').content = resolved;
+        document.documentElement.dataset.mode = savedMode;
+        if (resolved === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
+    <title>Home Price | fairvalue London</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

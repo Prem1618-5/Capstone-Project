@@ -70,8 +70,7 @@ Sales from **1995** onwards are kept as *history*, while model **training rows**
   1990s ones.
 
 **Measured effect on the final model** (ablation H):
-- MdAPE fell from **10.1% to 9.5%**;
-- the share of test sales with a previous registered sale rose from **51% to 76%**.
+- MdAPE fell from **9.86% to 9.30%** (-0.56 pp, fast ablation benchmark).
 
 ## Provenance (real data run)
 
@@ -80,26 +79,26 @@ Taken from `reports/provenance.md` (full table and SHA-256 checksums of all 34 s
 
 | Stage | Reason | Rows |
 |---|---|---:|
-| | **Raw rows read** (PPD 1995–2026, all England and Wales) | **31,610,742** |
-| load | `missing_postcode` | 50,792 |
-| load | `outside_load_ring_or_non_england_postcode` | 23,177,907 |
+| | **Raw rows read** (PPD 1995–2026, all England and Wales) | **31,791,593** |
+| load | `missing_postcode` | 51,000 |
+| load | `outside_load_ring_or_non_england_postcode` | 23,315,319 |
 | clean | `superseded_record_version` / `deleted_record` | 0 / 0 |
-| clean | `outside_data_window_or_bad_date` (mainly Aug 2026) | 4,289 |
-| clean | `property_type_other` | 143,902 |
-| clean | `duplicate_sale` | 10,129 |
-| history | `ppd_category_not_selected` (category B) | 304,161 |
-| history | `price_outside_hard_limits` | 2,276 |
-| history | `outside_training_ring` (50–70 km) | 1,592,708 |
-| history | `robust_outlier_mad_z>4.0` | 75,310 |
-| | **Rows kept in history** (raw = kept + dropped, asserted) | **6,249,268** |
+| clean | `outside_data_window_or_bad_date` (mainly Aug 2026) | 27,266 |
+| clean | `property_type_other` | 145,704 |
+| clean | `duplicate_sale` | 10,167 |
+| history | `ppd_category_not_selected` (category B) | 307,953 |
+| history | `price_outside_hard_limits` | 2,280 |
+| history | `outside_training_ring` (50–70 km) | 1,596,048 |
+| history | `robust_outlier_mad_z>4.0` | 79,483 |
+| | **Rows kept in history** (raw = kept + dropped, asserted) | **6,256,373** |
 
 **Notes:**
 - **Postcode coordinates inside the 70 km ring:**
-  - 388,706 come from Code-Point Open;
-  - 243,188 from the sector centroid (mostly terminated postcodes);
-  - 13,939 from the district centroid.
-- 1,709 postcodes have no LSOA/IoD match; their deprivation features are left missing.
-- The 75,310 robust outliers leave training but **stay in the evaluation pool**: the fixed test filter does not use
+  - 388,695 come from Code-Point Open;
+  - 243,548 from the sector centroid (mostly terminated postcodes);
+  - 14,032 from the district centroid.
+- 2,151 postcodes have no LSOA/IoD match; their deprivation features are left missing.
+- The 79,483 robust outliers leave training but **stay in the evaluation pool**: the fixed test filter does not use
   the MAD rule. Dropping them there would hide hard cases from the test.
 - No EPC data was used in this build.
 <!-- /PROVENANCE -->

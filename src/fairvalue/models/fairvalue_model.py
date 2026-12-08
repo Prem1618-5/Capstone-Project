@@ -29,7 +29,7 @@ class FairValueModel:
         self.features = features
         self.estimator = make_estimator(cfg, features)
         c = cfg["conformal"]
-        self.calibrator = ConformalCalibrator(c["levels"], c["method"], c["group_by"])
+        self.calibrator = ConformalCalibrator(c["levels"], c["method"], c["group_by"], seed=cfg["seed"])
 
     # -- training ----------------------------------------------------------
     def fit(self, mf: pd.DataFrame) -> FairValueModel:
@@ -64,7 +64,7 @@ class FairValueModel:
         li = df["log_index_row"].to_numpy(float)
         out = pd.DataFrame({"pred": self.to_price(yhat, li)}, index=df.index)
         for lv in self.calibrator.levels:
-            q = self.calibrator.half_width(df, lv)
+            q = self.calibrator.half_width(df, lv, yhat=yhat)
             tag = int(round(lv * 100))
             out[f"lo{tag}"] = self.to_price(yhat - q, li)
             out[f"hi{tag}"] = self.to_price(yhat + q, li)
@@ -85,7 +85,7 @@ class FairValueModel:
     def save(self, directory: Path) -> None:
         directory.mkdir(parents=True, exist_ok=True)
         if isinstance(self.estimator, LGBMModel):
-            with gzip.open(directory / "lgbm_model.txt.gz", "wt") as fh:
+            with gzip.open(directory / "lgbm_model.txt.gz", "wt", encoding="utf-8") as fh:
                 fh.write(self.estimator.booster.model_to_string())
             est = None
         else:
@@ -94,7 +94,7 @@ class FairValueModel:
                 "target": self.cfg["model"]["target"], "index_use": self.cfg["index"]["use"],
                 "conformal": self.calibrator.to_dict(),
                 "best_iteration": getattr(self.estimator, "best_iteration", None)}
-        (directory / "model_meta.json").write_text(json.dumps(meta, indent=2))
+        (directory / "model_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
         if est is not None:
             with open(directory / "estimator.pkl", "wb") as fh:
                 pickle.dump(est, fh)
@@ -103,12 +103,12 @@ class FairValueModel:
     def load(cls, directory: Path, cfg: Config) -> FairValueModel:
         import lightgbm as lgb
 
-        meta = json.loads((directory / "model_meta.json").read_text())
+        meta = json.loads((directory / "model_meta.json").read_text(encoding="utf-8"))
         cfg = cfg.with_overrides({"model.family": meta["family"], "model.target": meta["target"],
                                   "index.use": meta["index_use"]})
         obj = cls(cfg, meta["features"])
         if meta["family"] == "lgbm":
-            with gzip.open(directory / "lgbm_model.txt.gz", "rt") as fh:
+            with gzip.open(directory / "lgbm_model.txt.gz", "rt", encoding="utf-8") as fh:
                 obj.estimator.booster = lgb.Booster(model_str=fh.read())
             obj.estimator.best_iteration = meta.get("best_iteration")
         else:

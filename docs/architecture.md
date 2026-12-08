@@ -15,7 +15,7 @@ official sources -> data pipeline -> models -> service layer -> API / web app
 | Pipeline | `data/cleaning.py`, `data/epc_match.py`, `data/features.py` | contracts 1 and 2 |
 | Models | `models/price_index.py`, `models/estimators.py`, `models/conformal.py`, `models/fairvalue_model.py` | contracts 3 and 4 |
 | Service | `service.py`, `invest/{rent,scorecard,optimizer}.py` | contract 5 |
-| Clients | `api/main.py` (FastAPI), `app/streamlit_app.py` | HTTP / UI |
+| Clients | `api/main.py` (FastAPI), `frontend/` (React + Vite SPA), `app/streamlit_app.py` | HTTP / UI |
 
 `pipeline.py` runs all of it with one command and writes `reports/` and `artifacts/`:
 - `fairvalue run` does prepare → evaluate → production fit → export.
@@ -41,15 +41,15 @@ One row per kept sale.
 ### 2. `model_features` (`data/features.py: build_model_features`)
 Contract 1's identifiers, plus these columns:
 
-- **Features**, listed by `feature_columns(cfg, epc_available)`:
-  - property: `property_type` (categorical), `is_leasehold`, `is_new_build`;
-  - location: `x_km`, `y_km`, `dist_km`, `bearing`, `rot30_a/b`, `rot60_a/b`;
-  - time: `month_index`, `calendar_month`;
-  - area levels, past-only and shrunk: `postcode_level/n`, `street_level/n`, `sector_level/n`, `district_level/n`;
-  - rung B: `log_index`;
-  - neighbourhood (IoD 2025): `imd_score`, `imd_income`, `imd_employment`, `imd_education`, `imd_health`,
+- **Features (42 without EPC)**, listed by `feature_columns(cfg, epc_available)`:
+  - property (5): `property_type` (categorical), `is_leasehold`, `is_new_build`, `has_saon`, `paon_is_named`;
+  - location (8): `x_km`, `y_km`, `dist_km`, `bearing`, `rot30_a/b`, `rot60_a/b`;
+  - time (2): `month_index`, `calendar_month`;
+  - area levels & momentum, past-only and shrunk (13): `postcode_type_level/n`, `sector_type_level/n`, `postcode_level/n`, `street_level/n`, `sector_level/n`, `district_level/n`, `sector_momentum`;
+  - rung B (1): `log_index`;
+  - neighbourhood (IoD 2025, 8): `imd_score`, `imd_income`, `imd_employment`, `imd_education`, `imd_health`,
     `imd_crime`, `imd_barriers`, `imd_living_env`;
-  - rung C: `prev_value`, `years_since_prev`, `has_prev`, `n_prev_sales`;
+  - rung C (5): `prev_value`, `years_since_prev`, `has_prev`, `n_prev_sales`, `index_change_since_prev`;
   - EPC, only when supplied: `floor_area`, `energy_rating_num`, `habitable_rooms`, `age_band_year`, `epc_matched`.
 - `target`: `log(price) - log_index` (log target with rung B on), or the raw ratio.
 - `log_index_row`: converts predictions back to £.
@@ -71,7 +71,7 @@ type × month, plus an `ALL` pseudo-LAD as a catchment-wide fallback. `growth_st
   - Context fields: `drivers` (TreeSHAP % effects), `comparables`, `quote_check` and `warnings`.
 - Internally, `FairValueModel.predict_frame(df)` returns `pred, lo80, hi80, lo90, hi90`. The evaluation harness
   accepts any object with this method.
-- Intervals come from Mondrian conformal quantiles per **property type × `has_prev`** group.
+- Intervals come from **normalized split-conformal** calibration (`conformal.py`): a 5-fold cross-fitted LightGBM residual-scale model $\sigma(x)$ multiplied by Mondrian quantiles per **property type × `has_prev`** group.
 
 ### 5. Scorecard and optimizer interface (`invest/scorecard.py`, `invest/optimizer.py`)
 - **Scorecard** (`SCORECARD_COLUMNS`), one row per postcode district × property type:

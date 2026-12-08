@@ -22,6 +22,7 @@ import copy
 import json
 import logging
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -60,7 +61,7 @@ def make_address_key(saon: pd.Series, paon: pd.Series, street: pd.Series, postco
 # ---------------------------------------------------------------------------
 def _load_prov(path: Path) -> ProvenanceLog:
     """Rebuild a ProvenanceLog from the JSON written by ``ProvenanceLog.save``."""
-    p = json.loads(Path(path).read_text())
+    p = json.loads(Path(path).read_text(encoding="utf-8"))
     return ProvenanceLog(rows_in=p["rows_in"], sources=[SourceRecord(**s) for s in p["sources"]],
                          drops=[DropRecord(**d) for d in p["drops"]], notes=list(p["notes"]), rows_out=p["rows_out"])
 
@@ -112,21 +113,31 @@ def load_ring_sales(cfg: Config, use_cache: bool = True) -> tuple[pd.DataFrame, 
     inside = set(geo["postcode"])
 
     prov = ProvenanceLog()
-    parts, missing, outside = [], 0, 0
-    for path in files:
-        kept = []
+    inside_bc = inside
+
+    def _read_one(path: Path) -> tuple[pd.DataFrame, int, int, int]:
+        kept, rows_in, miss, out = [], 0, 0, 0
         for chunk in sources.iter_ppd_chunks(path):
-            prov.rows_in += len(chunk)
+            rows_in += len(chunk)
             no_pc = chunk["postcode"].isna()
-            keep = chunk["postcode"].isin(inside).to_numpy() & ~no_pc.to_numpy()
-            missing += int(no_pc.sum())
-            outside += int((~no_pc.to_numpy() & ~keep).sum())
-            kept.append(chunk.loc[keep])
+            keep = chunk["postcode"].isin(inside_bc).to_numpy() & ~no_pc.to_numpy()
+            miss += int(no_pc.sum())
+            out += int((~no_pc.to_numpy() & ~keep).sum())
+            if keep.any():
+                kept.append(chunk.loc[keep])
         part = pd.concat(kept, ignore_index=True) if kept else pd.DataFrame(columns=sources.PPD_KEPT)
         part["price"] = pd.to_numeric(part["price"], errors="coerce")
         part["date"] = _parse_dates(part["date"])
-        parts.append(part)
-        log.info("%s: %d sales kept (%.0fs)", path.name, len(part), time.time() - t)
+        return part, rows_in, miss, out
+
+    parts, missing, outside = [], 0, 0
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for path, (part, n_in, m_cnt, o_cnt) in zip(files, pool.map(_read_one, files), strict=True):
+            prov.rows_in += n_in
+            missing += m_cnt
+            outside += o_cnt
+            parts.append(part)
+            log.info("%s: %d sales kept (%.0fs)", path.name, len(part), time.time() - t)
     sales = pd.concat(parts, ignore_index=True)
     del parts
 
@@ -144,7 +155,7 @@ def load_ring_sales(cfg: Config, use_cache: bool = True) -> tuple[pd.DataFrame, 
         sales.to_parquet(cache / "sales.parquet", index=False)
         geo.to_parquet(cache / "geo.parquet", index=False)
         prov.save(cache / "provenance.json")
-        (cache / "complete").write_text("ok")  # written last = cache complete
+        (cache / "complete").write_text("ok", encoding="utf-8")  # written last = cache complete
     log.info("Raw load: %d rows read, %d kept (%.0fs)", prov.rows_in, len(sales), time.time() - t)
     return sales, geo, prov
 
@@ -248,5 +259,7 @@ def clean_sales(cfg: Config, sales: pd.DataFrame, geo: pd.DataFrame,
     keep = in_history | in_eval
     out = c.loc[keep].copy()
     out["price"] = out["price"].astype("int64")
+    for col in ("easting", "northing", "dist_km"):
+        out[col] = out[col].astype("float32")
     out["in_history"], out["in_eval"] = in_history[keep], in_eval[keep]
     return out[CLEAN_SALES_COLUMNS].reset_index(drop=True), prov

@@ -20,5 +20,11 @@ reports/ape_*.npy
 .DS_Store
 *.log
 .env
+System Volume Information/
+
+# Local pendrive export bundle (~6 GB raw data & benchmark parquet) and agent workspace files
+export_pendrive/
+.agents/
+skills-lock.json
 
 # Tracked on purpose: reports/*.md|json|csv|png and artifacts/ (derived, coarse tables + model)

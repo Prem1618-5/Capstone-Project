@@ -97,8 +97,8 @@ class ProvenanceLog:
             "drops": [asdict(d) for d in self.drops],
             "notes": self.notes,
         }
-        path.write_text(json.dumps(payload, indent=2))
-        path.with_suffix(".md").write_text(self.to_markdown())
+        path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        path.with_suffix(".md").write_text(self.to_markdown(), encoding="utf-8")
 
     def to_markdown(self) -> str:
         lines = ["# Provenance log", "", f"- Raw rows read: **{self.rows_in:,}**"]

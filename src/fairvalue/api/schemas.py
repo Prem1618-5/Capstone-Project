@@ -6,7 +6,7 @@ Contract 5 (optimizer): OptimizeRequest  -> OptimizeResponse
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -117,3 +117,79 @@ class OptimizeResponse(BaseModel):
     weights: dict
     check_before_you_decide: list[str]
     caveats: list[str]
+
+
+class BoroughItem(BaseModel):
+    lad: str
+    lad_name: str
+
+
+class DistrictSummary(BaseModel):
+    district: str
+    lad: str
+    lad_name: str
+    property_type: str
+    property_type_name: str
+    price_mid: float | None = None
+    lo80: float | None = None
+    hi80: float | None = None
+    lo90: float | None = None
+    hi90: float | None = None
+    rent_lq: float | None = None
+    rent_median: float | None = None
+    rent_uq: float | None = None
+    yield_low: float | None = None
+    yield_mid: float | None = None
+    yield_high: float | None = None
+    appreciation: float | None = None
+    volatility: float | None = None
+    growth_1y: float | None = None
+    imd_decile: float | None = None
+    neighbourhood_score: float | None = None
+    n_sales_12m: int | None = None
+    lat: float | None = None
+    lon: float | None = None
+    dist_km: float | None = None
+    land_value_note: str | None = None
+
+
+class SamplePostcode(BaseModel):
+    postcode: str
+    district: str
+    lad: str
+    lad_name: str
+    suggested_type: str
+    label: str
+
+
+class AreasResponse(BaseModel):
+    boroughs: list[BoroughItem] = []
+    districts: list[DistrictSummary] = []
+    sample_postcodes: list[SamplePostcode] = []
+
+
+class LocationSuggestion(BaseModel):
+    kind: Literal["postcode", "district", "borough"]
+    value: str
+    label: str
+    district: str | None = None
+    lad: str | None = None
+    lad_name: str | None = None
+
+
+class FeatureImportanceItem(BaseModel):
+    feature: str
+    label: str
+    gain_share: float
+
+
+class MLDiagnosticsResponse(BaseModel):
+    meta: dict[str, Any] = {}
+    conformal: dict[str, Any] | None = None
+    feature_importance: list[FeatureImportanceItem] = []
+    evaluation: dict[str, Any] | None = None
+    ablation_summary: dict[str, Any] | None = None
+    stress_test: dict[str, Any] | None = None
+    provenance: dict[str, Any] | None = None
+    baseline_v1_snapshot: dict[str, Any] | None = None
+    before_after_md: str | None = None

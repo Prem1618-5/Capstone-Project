@@ -46,9 +46,11 @@ def paired_bootstrap_mdape(ape_a: np.ndarray, ape_b: np.ndarray, reps: int = 200
     rng = np.random.default_rng(seed)
     n = len(ape_a)
     diffs = np.empty(reps)
-    for i in range(reps):
-        idx = rng.integers(0, n, n)
-        diffs[i] = np.median(ape_b[idx]) - np.median(ape_a[idx])
+    batch = 20
+    for start in range(0, reps, batch):
+        k = min(batch, reps - start)
+        idx = rng.integers(0, n, size=(k, n))
+        diffs[start:start + k] = np.median(ape_b[idx], axis=1) - np.median(ape_a[idx], axis=1)
     return float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))
 
 

@@ -1,291 +1,291 @@
 {
-  "rows_in": 31610742,
-  "rows_out": 6249268,
-  "dropped_total": 25361474,
+  "rows_in": 31791593,
+  "rows_out": 6256373,
+  "dropped_total": 25535220,
   "sources": [
     {
       "name": "HMLR PPD pp-1995",
       "path": "pp-1995.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-1995.csv",
-      "sha256": "9a3671663cf21518a8d29500760d131be0b1c2ceb06bcdc58b08ac5b23dd93e5",
-      "bytes": 139427399,
-      "recorded_at": "2026-10-23T05:59:37+00:00"
+      "sha256": "bc078bfc95be0cd05933c518087d6e1ca937e2050dddc141eacff1b0a9f1c6e4",
+      "bytes": 139429897,
+      "recorded_at": "2026-12-08T10:39:10+00:00"
     },
     {
       "name": "HMLR PPD pp-1996",
       "path": "pp-1996.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-1996.csv",
-      "sha256": "184730b4ab9fe2e96f8d039aeb3416b68b340c9be544853cebe497ed9eb9f7d2",
-      "bytes": 169672292,
-      "recorded_at": "2026-10-23T05:59:38+00:00"
+      "sha256": "433427fb9544a1e9bc247efb62f70e27e509f72cf35aab26f95419f5a52a02e1",
+      "bytes": 169675900,
+      "recorded_at": "2026-12-08T10:39:10+00:00"
     },
     {
       "name": "HMLR PPD pp-1997",
       "path": "pp-1997.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-1997.csv",
-      "sha256": "c8d7d481881034de7cf596050633a35b0925a5074153f7e4bb189692efae4d60",
-      "bytes": 192752518,
-      "recorded_at": "2026-10-23T05:59:39+00:00"
+      "sha256": "ae8a266a6329b2b6688036ab8ad697144bc27da389b9f0ad6ed30c784eaef731",
+      "bytes": 192756478,
+      "recorded_at": "2026-12-08T10:39:11+00:00"
     },
     {
       "name": "HMLR PPD pp-1998",
       "path": "pp-1998.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-1998.csv",
-      "sha256": "a4a3b6c51521975ebab84161953fa1d5a588152526a7ce9213a23e7615cb7d3b",
-      "bytes": 185265661,
-      "recorded_at": "2026-10-23T05:59:39+00:00"
+      "sha256": "e2528c10ce1e979af1db2954292874573acfc7bcf2690777cd66e3a9c4256728",
+      "bytes": 185267871,
+      "recorded_at": "2026-12-08T10:39:11+00:00"
     },
     {
       "name": "HMLR PPD pp-1999",
       "path": "pp-1999.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-1999.csv",
-      "sha256": "94244d50a2c82b8d9794bcd9029f316531f0adc0659925755c8699c3397eeb08",
-      "bytes": 204412596,
-      "recorded_at": "2026-10-23T05:59:40+00:00"
+      "sha256": "4702fb06de9a7be4918b52b58191a31a5f92307aed784336609f52f6fd5c0787",
+      "bytes": 204415428,
+      "recorded_at": "2026-12-08T10:39:11+00:00"
     },
     {
       "name": "HMLR PPD pp-2000",
       "path": "pp-2000.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2000.csv",
-      "sha256": "ffc2ece4fbaa492a222c4198f0f952f8b414ffc544f8449b53d8f0b6d160f212",
-      "bytes": 193403540,
-      "recorded_at": "2026-10-23T05:59:41+00:00"
+      "sha256": "bc2d0a90ca84f46fae2a48dca37cddbbdeaa9b15c74f14b5259f117f7143a2ff",
+      "bytes": 193405897,
+      "recorded_at": "2026-12-08T10:39:11+00:00"
     },
     {
       "name": "HMLR PPD pp-2001",
       "path": "pp-2001.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2001.csv",
-      "sha256": "ae0e0806857def483fcb4e811f650823eccf02b22b840472b149b6f9dbed11e4",
-      "bytes": 220264042,
-      "recorded_at": "2026-10-23T05:59:42+00:00"
+      "sha256": "30f19f9ca9743266547d611ebc460e4008b4034558f96a4e0eec625c85945276",
+      "bytes": 220267704,
+      "recorded_at": "2026-12-08T10:39:11+00:00"
     },
     {
       "name": "HMLR PPD pp-2002",
       "path": "pp-2002.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2002.csv",
-      "sha256": "a437468d27cc8f479ebdec76de547b931c46e29ab53fefb235bc56ccbc53f91e",
-      "bytes": 239344429,
-      "recorded_at": "2026-10-23T05:59:44+00:00"
+      "sha256": "58d5e5f6a609fa4194f05a64bdb1d2a043b7643a0a69ff4dc2bdbf2d149768c0",
+      "bytes": 239347043,
+      "recorded_at": "2026-12-08T10:39:11+00:00"
     },
     {
       "name": "HMLR PPD pp-2003",
       "path": "pp-2003.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2003.csv",
-      "sha256": "46e83d6a44102a8b58b483611eda76f1d55363a0d69657cf77dc370508557f79",
-      "bytes": 219039457,
-      "recorded_at": "2026-10-23T05:59:45+00:00"
+      "sha256": "0c42fd1864c04c09aa79671f4828c6272a934fc3338f98ea460813dd3fcbe3bb",
+      "bytes": 219041872,
+      "recorded_at": "2026-12-08T10:39:12+00:00"
     },
     {
       "name": "HMLR PPD pp-2004",
       "path": "pp-2004.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2004.csv",
-      "sha256": "53b90da9915356241b924cde7728215a55ff7017579be01ea4870968b7a7e937",
-      "bytes": 218673956,
-      "recorded_at": "2026-10-23T05:59:46+00:00"
+      "sha256": "972cd1429506c81ee72f187debe32ad4782ce604db3910e2f2772b3d6e9037cb",
+      "bytes": 218677553,
+      "recorded_at": "2026-12-08T10:39:12+00:00"
     },
     {
       "name": "HMLR PPD pp-2005",
       "path": "pp-2005.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2005.csv",
-      "sha256": "0f4fa73bf0209ca82b6bae380002fe957423c835d11b816f8e18a8c50c51834f",
-      "bytes": 187585989,
-      "recorded_at": "2026-10-23T05:59:46+00:00"
+      "sha256": "1ffd52736ab855d44b4ea64665e4be3f275c7a7a75f974e7a7f1431df1173ad0",
+      "bytes": 187588696,
+      "recorded_at": "2026-12-08T10:39:12+00:00"
     },
     {
       "name": "HMLR PPD pp-2006",
       "path": "pp-2006.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2006.csv",
-      "sha256": "d79b8d7687d4159b82d7c4a90d8e169e98c5f27b6357daf0adf5c5f7bb60a73f",
-      "bytes": 235220185,
-      "recorded_at": "2026-10-23T05:59:48+00:00"
+      "sha256": "d66be6b9d9fe85d507196f95af261ec1aeeafa70a4cd9b13ec93737edf1a6cfd",
+      "bytes": 235229102,
+      "recorded_at": "2026-12-08T10:39:12+00:00"
     },
     {
       "name": "HMLR PPD pp-2007",
       "path": "pp-2007.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2007.csv",
-      "sha256": "c70508d262fbc5553a87e5975cb6fc599516d077f070cec8ead61b1e60b129fc",
-      "bytes": 226206473,
-      "recorded_at": "2026-10-23T05:59:49+00:00"
+      "sha256": "db942b41340453400ce7830606a87b3fbccd9309dd1db6b070e318e988176d9f",
+      "bytes": 226208373,
+      "recorded_at": "2026-12-08T10:39:12+00:00"
     },
     {
       "name": "HMLR PPD pp-2008",
       "path": "pp-2008.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2008.csv",
-      "sha256": "2d6f26f928b37089576aded3c22fd39f5b8e732a438e325df577697c677da426",
-      "bytes": 115618842,
-      "recorded_at": "2026-10-23T05:59:49+00:00"
+      "sha256": "39fc685170a63a6ee5e36f9dd10c5d9230e0b52c1f1d9b24620c4b58a47d09c2",
+      "bytes": 115619235,
+      "recorded_at": "2026-12-08T10:39:12+00:00"
     },
     {
       "name": "HMLR PPD pp-2009",
       "path": "pp-2009.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2009.csv",
-      "sha256": "c90e30e37393ec3534e3e6207205babb2d0a07640bf620d84a2e380f79df3ddb",
-      "bytes": 108265538,
-      "recorded_at": "2026-10-23T05:59:50+00:00"
+      "sha256": "7c8d07f87a15e80c0ed85dfa4249006a37cb783b5696fe217df2f7974af8a939",
+      "bytes": 108266440,
+      "recorded_at": "2026-12-08T10:39:12+00:00"
     },
     {
       "name": "HMLR PPD pp-2010",
       "path": "pp-2010.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2010.csv",
-      "sha256": "0c328111c1adfa81836083bb3f421247107e3fe4c4d313c1bd47fd07ae9986b0",
-      "bytes": 114497684,
-      "recorded_at": "2026-10-23T05:59:50+00:00"
+      "sha256": "3f79c947dc710924bff741520b30cee8fadb135c17fe7318c75fec059e82ff65",
+      "bytes": 114498147,
+      "recorded_at": "2026-12-08T10:39:13+00:00"
     },
     {
       "name": "HMLR PPD pp-2011",
       "path": "pp-2011.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2011.csv",
-      "sha256": "4715e27c40fc2dfffb4ca40f45f5be105ff22dda13254d52002dba5e903e409b",
-      "bytes": 114100421,
-      "recorded_at": "2026-10-23T05:59:51+00:00"
+      "sha256": "96d714823cf7e490b6b76d58a783c489399b6390f34da1dd3270e79f81c10700",
+      "bytes": 114101646,
+      "recorded_at": "2026-12-08T10:39:13+00:00"
     },
     {
       "name": "HMLR PPD pp-2012",
       "path": "pp-2012.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2012.csv",
-      "sha256": "6df8570c7b6ecaed27a84d61eac29e189ca042057fae2f4a36ab66a3c46dfcb1",
-      "bytes": 115480992,
-      "recorded_at": "2026-10-23T05:59:51+00:00"
+      "sha256": "0d3d2ef20488485ce70ccb746792a0394f712d93d122757c4584507d858c76ab",
+      "bytes": 115481904,
+      "recorded_at": "2026-12-08T10:39:13+00:00"
     },
     {
       "name": "HMLR PPD pp-2013",
       "path": "pp-2013.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2013.csv",
-      "sha256": "c111999510f6b047684d12090254a657f05be4d16201a072b0fef793bcfcc72b",
-      "bytes": 140174843,
-      "recorded_at": "2026-10-23T05:59:52+00:00"
+      "sha256": "3963bd716c38b12adf2e0a04cf0f9fd8594ce8ecfcea6fa3aa4248dcbeaf3d9e",
+      "bytes": 140177449,
+      "recorded_at": "2026-12-08T10:39:13+00:00"
     },
     {
       "name": "HMLR PPD pp-2014",
       "path": "pp-2014.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2014.csv",
-      "sha256": "6001129f1e3019c75f79fa88c27e47bd24175822eefdcc78a012d9ce2addd237",
-      "bytes": 170482701,
-      "recorded_at": "2026-10-23T05:59:53+00:00"
+      "sha256": "a7ca689477cbcf35eddfca565a8b1a992fd23b9663823c9a103252b22f2f0dbf",
+      "bytes": 170486907,
+      "recorded_at": "2026-12-08T10:39:13+00:00"
     },
     {
       "name": "HMLR PPD pp-2015",
       "path": "pp-2015.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2015.csv",
-      "sha256": "b16108a0c074e863d80fd78331dbdb52d0f75079a2b38130692376e737e5078a",
-      "bytes": 175207909,
-      "recorded_at": "2026-10-23T05:59:54+00:00"
+      "sha256": "96e776e6f6ec38569d8930a8baaa696b199c6d671315e3ced8069f6bf0acd4f1",
+      "bytes": 175212142,
+      "recorded_at": "2026-12-08T10:39:13+00:00"
     },
     {
       "name": "HMLR PPD pp-2016",
       "path": "pp-2016.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2016.csv",
-      "sha256": "3ddb83af8195fc199ac3eba08b26140fe39646784325fa52b41b4a6cfdbea517",
-      "bytes": 181646479,
-      "recorded_at": "2026-10-23T05:59:55+00:00"
+      "sha256": "37cb5754e3de545dd28db49565073a6a9499083a1cb4e9ce83141c920649134b",
+      "bytes": 181690195,
+      "recorded_at": "2026-12-08T10:39:13+00:00"
     },
     {
       "name": "HMLR PPD pp-2017",
       "path": "pp-2017.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2017.csv",
-      "sha256": "e5eacbcfca377e074be4f0ec83efc604b24502e89753650a356a7c89df0ee291",
-      "bytes": 185355333,
-      "recorded_at": "2026-10-23T05:59:56+00:00"
+      "sha256": "39f2555d1418fcc26435a5543768b4649a7febed491633719ab60ad639f16ef5",
+      "bytes": 185364745,
+      "recorded_at": "2026-12-08T10:39:13+00:00"
     },
     {
       "name": "HMLR PPD pp-2018",
       "path": "pp-2018.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2018.csv",
-      "sha256": "2e9fb3872f0800c86458ea62a2c999195a7b55b5da17b4a8a96705c122590b27",
-      "bytes": 180182279,
-      "recorded_at": "2026-10-23T05:59:57+00:00"
+      "sha256": "f9dfd8dc9714785436dcbba9f2396b0219533c220619deec68be77a388e46b86",
+      "bytes": 180185473,
+      "recorded_at": "2026-12-08T10:39:13+00:00"
     },
     {
       "name": "HMLR PPD pp-2019",
       "path": "pp-2019.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2019.csv",
-      "sha256": "94764797c69f02556f904a8dffb3efb962df3048f6eadd64b28e7a18fa2c2d39",
-      "bytes": 176115167,
-      "recorded_at": "2026-10-23T05:59:57+00:00"
+      "sha256": "e77bfc4feba75b107f5aad702a0b6f6ddf0f488ed75492eb99bfd94e6461194a",
+      "bytes": 176130639,
+      "recorded_at": "2026-12-08T10:39:14+00:00"
     },
     {
       "name": "HMLR PPD pp-2020",
       "path": "pp-2020.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2020.csv",
-      "sha256": "ca172e2eec82097d12b577026811922b0256ba4eae2c28624c2ead6aa9c4803c",
-      "bytes": 156338463,
-      "recorded_at": "2026-10-23T05:59:58+00:00"
+      "sha256": "b9d08cf0ce25b1cf172cae5092e729d2264e41178de36c62cf26479a89b7e046",
+      "bytes": 156407216,
+      "recorded_at": "2026-12-08T10:39:14+00:00"
     },
     {
       "name": "HMLR PPD pp-2021",
       "path": "pp-2021.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2021.csv",
-      "sha256": "04f6869b861bcebd0bee3eec00baccdbe19372b299190a161b33b476589a6bfc",
-      "bytes": 223312496,
-      "recorded_at": "2026-10-23T05:59:59+00:00"
+      "sha256": "8193f1059d1e50817f99cca43002cadc1908fe2804b3608c869f1ddce81a4fa9",
+      "bytes": 223373659,
+      "recorded_at": "2026-12-08T10:39:14+00:00"
     },
     {
       "name": "HMLR PPD pp-2022",
       "path": "pp-2022.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2022.csv",
-      "sha256": "e543dd53d6b2f8f47d95bed2956693c38c28ba2d0450c3df173ddce3eb80b84a",
-      "bytes": 187904681,
-      "recorded_at": "2026-10-23T06:00:00+00:00"
+      "sha256": "d40cbc334905ed6a188b09664959f720e58f7caca4495ba3771de5e8a28e9ef3",
+      "bytes": 187984456,
+      "recorded_at": "2026-12-08T10:39:14+00:00"
     },
     {
       "name": "HMLR PPD pp-2023",
       "path": "pp-2023.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2023.csv",
-      "sha256": "0d87c096be0c46d358d2d0a9e426e3e9aff16c0ca9d514162b5e56f000d97a1d",
-      "bytes": 150366878,
-      "recorded_at": "2026-10-23T06:00:01+00:00"
+      "sha256": "9cfc1761c021fd4c950c4be0cbfe0d7867f548fc1fbb48b7f6d15e4f6f9e27d5",
+      "bytes": 150455790,
+      "recorded_at": "2026-12-08T10:39:14+00:00"
     },
     {
       "name": "HMLR PPD pp-2024",
       "path": "pp-2024.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2024.csv",
-      "sha256": "afec0cff353cc4570cc02795b78dbd270b4e678b5a0a50bc3e082c883abb7707",
-      "bytes": 162424209,
-      "recorded_at": "2026-10-23T06:00:01+00:00"
+      "sha256": "093d062dc909703ac987b9006608a36939a3a65c8c831aecb0043c92a5ba76e9",
+      "bytes": 162693950,
+      "recorded_at": "2026-12-08T10:39:14+00:00"
     },
     {
       "name": "HMLR PPD pp-2025",
       "path": "pp-2025.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2025.csv",
-      "sha256": "83540b18086e5748116c744d9e930ad210cafcbb01a5d7d41fcbd2464ba0b5fd",
-      "bytes": 169648191,
-      "recorded_at": "2026-10-23T06:00:02+00:00"
+      "sha256": "97cf4175e3d0ff45e7e989a10b57f97175e36e5f568fe85569b79dea10fabe5e",
+      "bytes": 174982097,
+      "recorded_at": "2026-12-08T10:39:14+00:00"
     },
     {
       "name": "HMLR PPD pp-2026",
       "path": "pp-2026.csv",
       "url": "https://price-paid-data.publicdata.landregistry.gov.uk/pp-2026.csv",
-      "sha256": "3ba529a2e622f38159bb9bdceb292b7311e1e7b770f0d3bc7bc4c7b3d80b9ad4",
-      "bytes": 67147774,
-      "recorded_at": "2026-10-23T06:00:03+00:00"
+      "sha256": "3ae110e7e0bbec48770d4a745f704c2a5bc49df91f9ddfd6b5c29e87f96dfc10",
+      "bytes": 92646790,
+      "recorded_at": "2026-12-08T10:39:14+00:00"
     },
     {
       "name": "ONS postcode lookup",
       "path": "PCD_OA21_LSOA21_MSOA21_LAD_NOV25_UK_LU.csv",
-      "url": null,
+      "url": "https://www.arcgis.com/sharing/rest/content/items/c4f84c38814d4b82aa4760ade686c3cc/data",
       "sha256": "99721657ff14f10d71f8e142999e55c9156df240d63a5b0e19c5a68145ffc69a",
       "bytes": 416550408,
-      "recorded_at": "2026-10-23T06:00:03+00:00"
+      "recorded_at": "2026-12-08T10:39:15+00:00"
     },
     {
       "name": "IMD 2025 File 7",
       "path": "imd2025_file7.csv",
-      "url": null,
+      "url": "https://assets.publishing.service.gov.uk/media/691ded56d140bbbaa59a2a7d/File_7_IoD2025_All_Ranks_Scores_Deciles_Population_Denominators.csv",
       "sha256": "b1b716aa2e476449f987b9de3e08255b4794eabfd270626de5de18b2f5eff3ef",
       "bytes": 9897666,
-      "recorded_at": "2026-10-23T06:00:03+00:00"
+      "recorded_at": "2026-12-08T10:39:15+00:00"
     }
   ],
   "drops": [
     {
       "stage": "load",
       "reason": "missing_postcode",
-      "rows": 50792
+      "rows": 51000
     },
     {
       "stage": "load",
       "reason": "outside_load_ring_or_non_england_postcode",
-      "rows": 23177907
+      "rows": 23315319
     },
     {
       "stage": "clean",
@@ -300,27 +300,32 @@
     {
       "stage": "clean",
       "reason": "outside_data_window_or_bad_date",
-      "rows": 4289
+      "rows": 27266
     },
     {
       "stage": "clean",
       "reason": "property_type_other",
-      "rows": 143902
+      "rows": 145704
     },
     {
       "stage": "clean",
       "reason": "duplicate_sale",
-      "rows": 10129
+      "rows": 10167
+    },
+    {
+      "stage": "history",
+      "reason": "postcode_without_geography",
+      "rows": 0
     },
     {
       "stage": "history",
       "reason": "ppd_category_not_selected",
-      "rows": 304161
+      "rows": 307953
     },
     {
       "stage": "history",
       "reason": "price_outside_hard_limits",
-      "rows": 2276
+      "rows": 2280
     },
     {
       "stage": "history",
@@ -330,18 +335,24 @@
     {
       "stage": "history",
       "reason": "outside_training_ring",
-      "rows": 1592708
+      "rows": 1596048
+    },
+    {
+      "stage": "history",
+      "reason": "property_type_not_selected",
+      "rows": 0
     },
     {
       "stage": "history",
       "reason": "robust_outlier_mad_z>4.0",
-      "rows": 75310
+      "rows": 79483
     }
   ],
   "notes": [
-    "Postcode coordinates inside load ring by source: {'codepoint': 388706, 'sector_centroid': 243188, 'district_centroid': 13939}",
-    "Postcodes inside load ring without an LSOA/IMD match: 1,709",
-    "Rows kept only for evaluation (fixed test filter, dropped from history): 75,310",
+    "Postcode coordinates inside load ring by source: {'codepoint': 388695, 'sector_centroid': 243548, 'district_centroid': 14032}",
+    "Postcodes inside load ring without an LSOA/IMD match: 2,151",
+    "Code-Point Open: 120 area files",
+    "Rows kept only for evaluation (fixed test filter, dropped from history): 79,483",
     "EPC enrichment not used in this run (no EPC bulk files found or disabled)."
   ]
 }
